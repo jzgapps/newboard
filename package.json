@@ -1,0 +1,49 @@
+{
+  "name": "newboard",
+  "version": "1.0.1",
+  "description": "Pizarra digital de escritorio",
+  "main": "electron/main.js",
+  "author": "JZG",
+  "license": "MIT",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jzgapps/newboard.git"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/unit.js && electron tests/e2e.js",
+    "dist": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "com.jzg.newboard",
+    "productName": "NewBoard",
+    "files": [
+      "index.html",
+      "css/**",
+      "js/**",
+      "electron/**",
+      "build/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "NewBoard"
+    },
+    "directories": {
+      "output": "dist"
+    }
+  },
+  "devDependencies": {
+    "electron": "^44.7.2",
+    "electron-builder": "^26.15.3"
+  }
+}
