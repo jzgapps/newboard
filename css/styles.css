@@ -95,6 +95,34 @@ body {
   text-align: center;
 }
 
+.logo {
+  display: block;
+}
+
+.bg-label,
+.grid-toggle {
+  font-size: 13px;
+  color: #555;
+}
+
+#bgSelect {
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 6px;
+  border: 1px solid #d0d0d0;
+  border-radius: 6px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.grid-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  user-select: none;
+}
+
 #board-container {
   position: relative;
   flex: 1 1 auto;
@@ -109,6 +137,11 @@ body {
   touch-action: none; /* esencial para tabletas gráficas (XP-PEN, Wacom...) */
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* El damero solo indica transparencia: es CSS y no forma parte del PNG exportado */
+#board[data-bg="transparent"] {
+  background: repeating-conic-gradient(#e4e4e4 0% 25%, #ffffff 0% 50%) 50% / 20px 20px;
 }
 
 .floating-input {

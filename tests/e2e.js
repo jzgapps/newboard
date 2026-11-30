@@ -47,7 +47,28 @@ function installHelpers() {
         brand: document.querySelector(".brand").textContent,
         title: document.title,
         toolCount: document.querySelectorAll(".tool-btn").length,
+        bg: document.getElementById("bgSelect").value,
+        dataBg: canvas.dataset.bg,
+        grid: document.getElementById("gridToggle").checked,
       };
+    },
+    alpha(x, y, w, h) {
+      const data = ctx.getImageData(x, y, w, h).data;
+      let opaque = 0, clear = 0;
+      for (let i = 3; i < data.length; i += 4) {
+        if (data[i] === 255) opaque++;
+        else if (data[i] === 0) clear++;
+      }
+      return { opaque, clear, total: data.length / 4 };
+    },
+    setBg(value, grid) {
+      const s = document.getElementById("bgSelect");
+      s.value = value;
+      s.dispatchEvent(new Event("change"));
+      const g = document.getElementById("gridToggle");
+      g.checked = grid;
+      g.dispatchEvent(new Event("change"));
+      return { bg: s.value, grid: g.checked };
     },
     origin() {
       const r = canvas.getBoundingClientRect();
@@ -296,6 +317,71 @@ async function runTests(win, downloads) {
   await pen("pointerup", 8, 1160, 280, 0);
   const cancelPx = await count(1090, 270, 100, 20, "dark");
   check("Cancelación del puntero no deja el trazo colgado", cancelPx > 60, `${cancelPx} px`);
+
+  // Icono del sitio
+  const icon = await js(`(async () => {
+    const load = (src) => new Promise((res) => {
+      const i = new Image();
+      i.onload = () => res(i.naturalWidth > 0);
+      i.onerror = () => res(false);
+      i.src = src;
+    });
+    return {
+      links: Array.from(document.querySelectorAll('link[rel~="icon"]')).map((l) => l.getAttribute("href")),
+      svg: await load("assets/favicon.svg"),
+      ico: await load("assets/favicon.ico"),
+      logo: document.querySelector("img.logo").naturalWidth > 0,
+    };
+  })()`);
+  check("La página declara favicon .ico y .svg",
+    icon.links.includes("assets/favicon.ico") && icon.links.includes("assets/favicon.svg"), icon.links.join(", "));
+  check("El favicon SVG carga correctamente", icon.svg === true);
+  check("El favicon ICO carga correctamente", icon.ico === true);
+  check("El logo de la barra de herramientas carga", icon.logo === true);
+
+  // Fondo configurable y cuadrícula
+  const alpha = (x, y, w, h) => js(`window.__nb.alpha(${x}, ${y}, ${w}, ${h})`);
+  await js("window.__nb.setBg('white', true)");
+  st = await state();
+  check("Estado inicial de la prueba: blanco con cuadrícula", st.bg === "white" && st.grid === true && st.dataBg === "white",
+    `${st.bg}, cuadrícula ${st.grid}, data-bg ${st.dataBg}`);
+  let px = await alpha(60, 520, 400, 80);
+  check("Con fondo blanco todo el lienzo es opaco", px.opaque === px.total, `${px.opaque}/${px.total}`);
+
+  await key("g");
+  check("Atajo G oculta la cuadrícula", (await state()).grid === false);
+  await key("g");
+  check("Atajo G vuelve a mostrar la cuadrícula", (await state()).grid === true);
+
+  await js("window.__nb.setBg('transparent', false)");
+  st = await state();
+  check("El desplegable cambia a fondo transparente",
+    st.bg === "transparent" && st.grid === false && st.dataBg === "transparent",
+    `${st.bg}, cuadrícula ${st.grid}, data-bg ${st.dataBg}`);
+  px = await alpha(60, 520, 400, 80);
+  check("Con fondo transparente el lienzo queda sin relleno", px.clear === px.total, `${px.clear}/${px.total} transparentes`);
+
+  await clickEl('[data-tool="pen"]');
+  await drag([[100, 540], [200, 560], [300, 540]]);
+  const drawn = await alpha(90, 525, 220, 45);
+  const around = await alpha(350, 520, 110, 80);
+  check("Sobre fondo transparente el trazo se dibuja", drawn.opaque > 50, `${drawn.opaque} px opacos`);
+  check("El fondo transparente no reaparece al dibujar", around.clear === around.total, `${around.clear}/${around.total}`);
+
+  await js("window.__nb.setBg('white', true)");
+  px = await alpha(350, 520, 110, 80);
+  check("Volver a blanco rellena el lienzo otra vez", px.opaque === px.total, `${px.opaque}/${px.total}`);
+
+  // La preferencia sobrevive a la recarga
+  await js("window.__nb.setBg('transparent', false)");
+  await win.webContents.reload();
+  await sleep(700);
+  await win.webContents.executeJavaScript(`(${installHelpers.toString()})()`);
+  st = await state();
+  check("La preferencia de fondo se guarda y se recupera al recargar",
+    st.bg === "transparent" && st.grid === false && st.dataBg === "transparent",
+    `${st.bg}, cuadrícula ${st.grid}`);
+  await js("window.__nb.setBg('white', true)");
 
   const errors = await js("window.__errors.slice()");
   check("Sin errores de JavaScript en la página", errors.length === 0, errors.join(" | "));

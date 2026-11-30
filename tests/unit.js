@@ -218,5 +218,42 @@ const ev = (id, x, y, extra = {}) => ({ pointerId: id, clientX: x, clientY: y, b
     "texto y nota se crean; el texto vacío se descarta");
 }
 
+// --- Fondo y cuadrícula ---
+{
+  const { board } = setup();
+  board.setBackground("transparent");
+  assert(board.background === "transparent", "setBackground('transparent') deja el fondo transparente");
+  board.setBackground("white");
+  assert(board.background === "white", "setBackground distinto de transparent deja fondo blanco");
+  board.setGrid(false);
+  assert(board.showGrid === false, "setGrid(false) oculta la cuadrícula");
+  board.setGrid(1);
+  assert(board.showGrid === true, "setGrid convierte el valor a booleano");
+  board.redraw();
+  assert(true, "redraw con fondo transparente y cuadrícula oculta no lanza errores");
+}
+
+// --- Recursos del sitio (favicon y logo) ---
+{
+  const root = path.join(__dirname, "..");
+  const svg = path.join(root, "assets", "favicon.svg");
+  const ico = path.join(root, "assets", "favicon.ico");
+  assert(fs.existsSync(svg), "existe assets/favicon.svg");
+  assert(fs.existsSync(ico), "existe assets/favicon.ico");
+  const svgText = fs.existsSync(svg) ? fs.readFileSync(svg, "utf8") : "";
+  assert(svgText.includes("<svg"), "favicon.svg es un SVG válido");
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert(/<link[^>]+rel="icon"[^>]+href="assets\/favicon\.ico"/.test(html) &&
+         /<link[^>]+rel="icon"[^>]+href="assets\/favicon\.svg"/.test(html),
+    "index.html declara ambos favicons");
+  assert(/<img[^>]+class="logo"[^>]+src="assets\/favicon\.svg"/.test(html),
+    "index.html muestra el logo en la barra");
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+  assert(pkg.build.files.includes("assets/**"), "package.json incluye assets/** en el empaquetado");
+  assert(/cp -r index\.html css js assets _site\//.test(fs.readFileSync(path.join(root, ".github", "workflows", "pages.yml"), "utf8")),
+    "el workflow de Pages publica la carpeta assets");
+}
+
 console.log(failures === 0 ? "\nPruebas unitarias: TODAS PASARON" : `\nPruebas unitarias: ${failures} FALLARON`);
 process.exit(failures === 0 ? 0 : 1);
+

@@ -4,11 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NewBoard</title>
+  <link rel="icon" href="assets/favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
   <header id="toolbar">
     <div class="tool-group">
+      <img class="logo" src="assets/favicon.svg" alt="" width="24" height="24">
       <span class="brand">NewBoard</span>
     </div>
 
@@ -43,6 +46,18 @@
       <button id="zoomResetBtn" title="Restablecer vista (0)">⤢</button>
     </div>
 
+    <div class="tool-group" id="backgroundGroup">
+      <label class="bg-label" for="bgSelect">Fondo</label>
+      <select id="bgSelect" title="Fondo del lienzo">
+        <option value="white">Blanco</option>
+        <option value="transparent">Transparente</option>
+      </select>
+      <label class="grid-toggle" title="Mostrar u ocultar la cuadrícula (G)">
+        <input type="checkbox" id="gridToggle" checked>
+        Cuadrícula
+      </label>
+    </div>
+
     <div class="tool-group">
       <button id="exportBtn" title="Exportar como PNG">💾 Exportar</button>
       <button id="clearBtn" title="Limpiar lienzo">🗑️ Limpiar</button>
@@ -50,7 +65,7 @@
   </header>
 
   <main id="board-container">
-    <canvas id="board"></canvas>
+    <canvas id="board" data-bg="white"></canvas>
     <textarea id="textInput" class="floating-input" hidden></textarea>
   </main>
 

@@ -16,24 +16,26 @@ Nombre oficial: **NewBoard**. El nombre anterior y el cambio quedan registrados 
 - Carpeta: `D:\Info Usuarios\SENA\Desktop\Apps REA\NewBoard`
 - Repositorio: https://github.com/jzgapps/newboard (público, rama `main`)
 - Web: https://jzgapps.github.io/newboard/
-- Instalador local: `dist\NewBoard Setup 1.0.1.exe` (106 MiB, no versionado)
+- Instalador local: `dist\NewBoard-Setup-1.0.2.exe` (unos 106 MiB, no versionado; publicado como asset de la Release)
 
 ## Estructura
 
 ```
 index.html                    Estructura y barra de herramientas
 css/styles.css                Estilos: maquetación con flexbox, touch-action: none en el lienzo
-js/canvas.js                  BoardCanvas: viewport (pan/zoom), rejilla, render de elementos, exportar PNG, ResizeObserver
+js/canvas.js                  BoardCanvas: viewport (pan/zoom), fondo (blanco/transparente), cuadrícula, render de elementos, exportar PNG, ResizeObserver
 js/tools.js                   ToolManager: lápiz, borrador, línea, rectángulo, elipse, texto, nota, mover lienzo, puntero
 js/history.js                 History: deshacer/rehacer con snapshots JSON
-js/app.js                     Orquestador: UI, campo de texto, atajos de teclado, botones
+js/app.js                     Orquestador: UI, campo de texto, atajos de teclado, fondo y cuadrícula, botones
 electron/main.js              Proceso principal de Electron (ventana, instancia única)
 build/icon.ico                Icono de la app (generado con Pillow)
-tests/unit.js                 Pruebas en Node: transformaciones, historial, entrada de puntero, texto (24)
-tests/e2e.js                  Pruebas E2E en Electron: ratón y teclado reales, lápiz simulado, maquetación (43)
-.github/workflows/pages.yml   Publica index.html, css/ y js/ en GitHub Pages
+assets/                       Icono del sitio: favicon.ico y favicon.svg (también el logo de la barra)
+tests/unit.js                 Pruebas en Node: transformaciones, historial, entrada de puntero, texto, fondo, iconos (36)
+tests/e2e.js                  Pruebas E2E en Electron: ratón y teclado reales, lápiz simulado, maquetación, fondo e iconos (57)
+.github/workflows/pages.yml   Publica index.html, css/, js/ y assets/ en GitHub Pages
 .gitignore                    node_modules/, dist/, .venv-icon/
 package.json                  Scripts (start, test, dist) y configuración de electron-builder
+LICENSE                       Licencia MIT
 AGENTS.md                     Reglas para agentes de IA
 ```
 

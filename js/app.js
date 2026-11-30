@@ -10,6 +10,10 @@
   const textInput = document.getElementById("textInput");
   let pendingText = null; // { pos, kind }
 
+  const bgSelect = document.getElementById("bgSelect");
+  const gridToggle = document.getElementById("gridToggle");
+  const SETTINGS_KEY = "newboard.settings";
+
   const tools = new ToolManager(board, history, {
     commitElement(el) {
       board.elements.push(el);
@@ -159,6 +163,7 @@
   // --- Atajos de teclado ---
   document.addEventListener("keydown", (e) => {
     if (!textInput.hidden) return; // escribiendo texto
+    if (e.target instanceof HTMLSelectElement) return; // el desplegable usa las letras para buscar opciones
     if (e.ctrlKey || e.metaKey) {
       if (e.key.toLowerCase() === "z" && !e.shiftKey) { e.preventDefault(); doUndo(); }
       if (e.key.toLowerCase() === "y" || (e.key.toLowerCase() === "z" && e.shiftKey)) {
@@ -171,10 +176,58 @@
     if (tool) {
       document.querySelector(`[data-tool="${tool}"]`)?.click();
     }
+    if (e.key.toLowerCase() === "g") toggleGrid();
     if (e.key === "0") { board.resetView(); updateZoomLabel(); }
     if (e.key === "+") { board.zoomAt(board.canvas.width / 2, board.canvas.height / 2, 1.2); updateZoomLabel(); }
     if (e.key === "-") { board.zoomAt(board.canvas.width / 2, board.canvas.height / 2, 1 / 1.2); updateZoomLabel(); }
   });
+
+  // --- Fondo y cuadrícula ---
+  function loadSettings() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+      return { background: stored.background === "transparent" ? "transparent" : "white", grid: stored.grid !== false };
+    } catch {
+      return { background: "white", grid: true };
+    }
+  }
+
+  function saveSettings() {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ background: board.background, grid: board.showGrid }));
+    } catch {
+      // El almacenamiento puede no estar disponible (p. ej. modo privado): la preferencia solo dura la sesión
+    }
+  }
+
+  function syncBackgroundUI() {
+    bgSelect.value = board.background;
+    gridToggle.checked = board.showGrid;
+    canvasEl.dataset.bg = board.background;
+  }
+
+  bgSelect.addEventListener("change", () => {
+    board.setBackground(bgSelect.value);
+    syncBackgroundUI();
+    saveSettings();
+    bgSelect.blur(); // si no, el desplegable conserva el foco y desactiva los atajos
+  });
+
+  gridToggle.addEventListener("change", () => {
+    board.setGrid(gridToggle.checked);
+    saveSettings();
+    gridToggle.blur();
+  });
+
+  function toggleGrid() {
+    gridToggle.checked = !gridToggle.checked;
+    gridToggle.dispatchEvent(new Event("change"));
+  }
+
+  const initial = loadSettings();
+  board.setBackground(initial.background);
+  board.setGrid(initial.grid);
+  syncBackgroundUI();
 
   updateHistoryButtons();
   updateZoomLabel();

@@ -1,6 +1,6 @@
 {
   "name": "newboard",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Pizarra digital de escritorio",
   "main": "electron/main.js",
   "author": "JZG",
@@ -22,6 +22,7 @@
       "index.html",
       "css/**",
       "js/**",
+      "assets/**",
       "electron/**",
       "build/**"
     ],
@@ -36,7 +37,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "NewBoard"
+      "shortcutName": "NewBoard",
+      "artifactName": "NewBoard-Setup-${version}.${ext}"
     },
     "directories": {
       "output": "dist"

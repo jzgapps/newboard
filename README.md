@@ -30,7 +30,7 @@ $env:E2E_URL = "https://jzgapps.github.io/newboard/"; npx electron tests/e2e.js
 npm run dist
 ```
 
-Genera `dist\NewBoard Setup <versión>.exe`, un instalador NSIS que:
+Genera `dist\NewBoard-Setup-<versión>.exe`, un instalador NSIS que:
 
 - Instala en `C:\Program Files\NewBoard` para todos los usuarios. Pide permisos de administrador.
 - Permite cambiar la carpeta de instalación.
@@ -41,7 +41,7 @@ El instalador pesa unos 106 MiB. No se sube al repositorio porque GitHub bloquea
 
 ## Publicación web (GitHub Pages)
 
-El sitio se publica con `.github/workflows/pages.yml` cuando se hace push a `main` y cambian `index.html`, `css/`, `js/` o el propio workflow. Solo se publican esos archivos: las pruebas, la documentación y el código de Electron no se incluyen. En Pages la fuente configurada es *GitHub Actions*.
+El sitio se publica con `.github/workflows/pages.yml` cuando se hace push a `main` y cambian `index.html`, `css/`, `js/`, `assets/` o el propio workflow. Solo se publican esos archivos: las pruebas, la documentación y el código de Electron no se incluyen. En Pages la fuente configurada es *GitHub Actions*.
 
 ## Uso
 
@@ -61,7 +61,8 @@ Otras acciones:
 - **Zoom:** rueda del ratón, botones ➕ y ➖, teclas `+` y `-`. La tecla `0` restablece la vista.
 - **Deshacer y rehacer:** `Ctrl+Z` y `Ctrl+Y` (o `Ctrl+Shift+Z`).
 - **Color y grosor:** selectores de la barra superior.
-- **Exportar:** descarga el lienzo como PNG.
+- **Fondo:** desplegable *Fondo* con `Blanco` o `Transparente` (el damero solo indica transparencia y no se exporta) y casilla *Cuadrícula* para mostrar u ocultar la cuadrícula. La tecla `G` alterna la cuadrícula. La preferencia se guarda en el navegador.
+- **Exportar:** descarga el lienzo como PNG. Si el fondo es transparente, el PNG exporta con transparencia.
 - **Limpiar:** vacía el lienzo. Se puede deshacer.
 
 ## Tabletas
@@ -73,15 +74,17 @@ El lienzo usa Pointer Events con `touch-action: none`, procesa los eventos coale
 ```
 index.html        Estructura y barra de herramientas
 css/styles.css    Estilos
-js/canvas.js      Motor del lienzo: viewport (pan/zoom), rejilla y renderizado
+js/canvas.js      Motor del lienzo: viewport (pan/zoom), fondo, cuadrícula y renderizado
 js/tools.js       Herramientas de dibujo, texto, notas y entrada de puntero
 js/history.js     Historial de deshacer y rehacer
-js/app.js         Orquestador: UI, campo de texto, atajos y exportación
+js/app.js         Orquestador: UI, campo de texto, atajos, fondo y exportación
 electron/main.js  Proceso principal de Electron (ventana de escritorio)
+assets/           Icono del sitio y de la aplicación (favicon.ico, favicon.svg)
 build/icon.ico    Icono de la aplicación
 tests/unit.js     Pruebas unitarias (Node)
 tests/e2e.js      Pruebas de extremo a extremo (Electron)
 package.json      Scripts y configuración de npm y electron-builder (NSIS)
+LICENSE           Licencia MIT
 AGENTS.md         Reglas para agentes de IA
 MEMORY.md         Memoria del proyecto e historial de cambios
 ```
@@ -92,4 +95,4 @@ Los elementos se guardan en **coordenadas de mundo**, independientes del zoom y 
 
 ## Licencia
 
-Pendiente de definir. `package.json` indica MIT, pero el repositorio todavía no incluye un archivo `LICENSE`.
+MIT. Ver el archivo [`LICENSE`](LICENSE).

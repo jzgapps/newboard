@@ -16,6 +16,10 @@ class BoardCanvas {
     this.elements = [];   // Elementos confirmados del tablero
     this.preview = null;  // Elemento en construcción (previsualización)
 
+    // Fondo: "white" o "transparent". La cuadrícula se activa por separado.
+    this.background = "white";
+    this.showGrid = true;
+
     this.resize();
     // El lienzo sigue el tamaño de su contenedor (p. ej. cuando la barra cambia de altura al envolverse)
     if (typeof ResizeObserver === "function") {
@@ -70,25 +74,46 @@ class BoardCanvas {
     this.redraw();
   }
 
+  // --- Fondo ---
+  setBackground(mode) {
+    this.background = mode === "transparent" ? "transparent" : "white";
+    this.redraw();
+  }
+
+  setGrid(visible) {
+    this.showGrid = Boolean(visible);
+    this.redraw();
+  }
+
   // --- Renderizado ---
   redraw() {
     const { ctx, canvas } = this;
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.restore();
 
     ctx.save();
     ctx.translate(this.offsetX, this.offsetY);
     ctx.scale(this.scale, this.scale);
-
-    this.drawGrid();
     for (const el of this.elements) this.drawElement(el);
     if (this.preview) this.drawElement(this.preview);
 
+    // El fondo se pinta por detrás del dibujo (destination-over). Así el borrador solo
+    // quita trazos, nunca la cuadrícula ni el fondo, y el PNG exportado conserva la
+    // transparencia cuando el fondo es transparente.
+    ctx.globalCompositeOperation = "destination-over";
+    if (this.showGrid) this.drawGrid();
     ctx.restore();
+
+    if (this.background === "white") {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = "destination-over";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    }
   }
 
   drawGrid() {
