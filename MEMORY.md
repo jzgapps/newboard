@@ -60,6 +60,8 @@ AGENTS.md                     Reglas para agentes de IA
 - **2026-11-30 · Instalador regenerado**: se eliminó el `dist/` anterior, que contenía `JZG WhiteBoard Setup 1.0.0.exe` y `1.0.1.exe` (nombre antiguo; no se conservan), y se generó `NewBoard Setup 1.0.1.exe`.
   - Verificado: 8 de 9 archivos del `app.asar` son idénticos al código fuente (`package.json` lo reescribe electron-builder y queda con `name`, `version` y `main`). El asar no incluye tests, documentación ni `node_modules`. El ejecutable arranca con la ventana "NewBoard".
   - El log de electron-builder confirma `oneClick=false perMachine=true`.
+  - 7-Zip identifica el instalador como NSIS-3 Unicode con el plugin UAC (elevación de administrador). No se pudo extraer el script interno. La instalación real no se ejecutó.
+  - La versión se mantuvo en 1.0.1 aunque incluye correcciones posteriores al 1.0.1 original, porque NewBoard es un producto nuevo (otro `appId`) y el instalador anterior con ese número ya no existe.
 - **2026-11-30 · GitHub y Pages**:
   - Repositorio `jzgapps/newboard` creado con el MCP de GitHub (público: el plan *free* de la organización solo permite Pages en repositorios públicos). `gh` está autenticado como `JZGSena`, con rol admin en la organización.
   - Commit inicial `cc8e20d`: 17 archivos, 76 KiB, sin `node_modules` ni `dist`.
@@ -112,6 +114,7 @@ Datos verificados el 2026-11-30 en documentación oficial, crates.io y código f
 - Probar físicamente con la XP-PEN G430S. En este entorno no es posible; las pruebas simulan los eventos del lápiz.
 - Ejecutar la instalación real (UAC, Archivos de programa, acceso directo, desinstalación). No se hizo para no modificar el equipo.
 - Eliminar la carpeta vacía `D:\Info Usuarios\SENA\Desktop\JZG_WhiteBoard`. Sigue bloqueada; con OpenCode cerrado: `Remove-Item -LiteralPath 'D:\Info Usuarios\SENA\Desktop\JZG_WhiteBoard' -Force`.
+- Decidir si NewBoard debe pasar de 1.0.1 a 1.0.2 por las correcciones posteriores al 1.0.1 original (AGENTS.md pide subir la versión antes de cada instalador nuevo). Requiere cambiar `package.json` y volver a ejecutar `npm run dist`.
 - Decidir la licencia. `package.json` dice MIT, pero no existe archivo `LICENSE`.
 - Decidir si el instalador se publica como *Release* en GitHub.
 - Firma de código (Windows SmartScreen).
