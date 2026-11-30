@@ -33,6 +33,7 @@ assets/                       Icono del sitio: favicon.ico y favicon.svg (tambi�
 tests/unit.js                 Pruebas en Node: transformaciones, historial, entrada de puntero, texto, fondo, iconos (36)
 tests/e2e.js                  Pruebas E2E en Electron: ratón y teclado reales, lápiz simulado, maquetación, fondo e iconos (57)
 .github/workflows/pages.yml   Publica index.html, css/, js/ y assets/ en GitHub Pages
+.github/workflows/ci.yml      Pruebas unitarias en cada push/PR (sin npm install)
 .gitignore                    node_modules/, dist/, .venv-icon/
 package.json                  Scripts (start, test, dist) y configuración de electron-builder
 LICENSE                       Licencia MIT
@@ -74,6 +75,15 @@ AGENTS.md                     Reglas para agentes de IA
   - Sitio publicado: 6 archivos con HTTP 200 e idénticos a los locales (tras normalizar saltos de línea). `AGENTS.md`, `package.json`, `tests/e2e.js` y `electron/main.js` devuelven 404. E2E contra la URL pública: 43/43.
   - Corrección de un error de conteo: antes se anotó "27/27" para las unitarias; el total real es 24.
 - **2026-11-30 · Investigación para una versión en Rust**: ver la sección propia más abajo.
+- **2026-11-30 · v1.0.2: icono, fondo configurable, LICENSE, instalación real y Release**:
+  - **Icono del sitio**: `index.html` no declaraba ningún `<link rel="icon">` y el workflow no publicaba `assets/`. Añadidos `assets/favicon.svg` (SVG propio, generado en el momento) y `assets/favicon.ico` (copia de `build/icon.ico`), declarados en la página, más un `<img class="logo">` en la barra de herramientas. Verificado: HTTP 200 en Pages y pruebas E2E que cargan ambos ficheros y el logo.
+  - **Fondo configurable**: grupo nuevo en la barra con un desplegable *Fondo* (`white` / `transparent`) y una casilla *Cuadrícula*, con atajo `G`. La preferencia se guarda en `localStorage` (`newboard.settings`) y se recupera al recargar. El fondo y la cuadrícula se pintan con `destination-over` después de los elementos: el borrador solo quita trazos, el damero de transparencia es CSS (no entra en el PNG) y el PNG exportado conserva el alfa. El desplegable anula las letras de los atajos, por eso el handler de teclado lo salta (`instanceof HTMLSelectElement`); además `change` hace `blur()` para no dejar el foco puesto.
+  - **Pruebas**: pasan de 24 y 43 a **36 unitarias y 57 E2E** (93 comprobaciones, 0 fallos). Las nuevas cubren favicon/logo, fondo blanco opaco (32000/32000), fondo transparente sin relleno, trazo sobre transparencia, atajo `G` y persistencia tras recargar. E2E contra la web publicada: 57/57.
+  - **Versión 1.0.2** en `package.json` y `package-lock.json`. `build.artifactName` es ahora `NewBoard-Setup-${version}.${ext}`, así que el instalador se llama `dist\NewBoard-Setup-1.0.2.exe` (106 MiB).
+  - **LICENSE**: añadido el texto MIT (autoría "JZG", 2026); README y estructura actualizados.
+  - **Instalación real ejecutada**: instalador lanzado con `Start-Process -Verb RunAs` y `/S` (UAC aceptada), código de salida 0. Verificado: `C:\Program Files\NewBoard` con `NewBoard.exe` y `Uninstall NewBoard.exe`, acceso directo en `C:\Users\Public\Desktop\NewBoard.lnk`, entrada de desinstalación en HKLM `NewBoard 1.0.2`. El `app.asar` instalado: `name=newboard`, `version=1.0.2`, con `assets/favicon.svg` y el código de fondo; la app arranca con la ventana "NewBoard". Queda instalada, no se desinstaló.
+  - **Release**: https://github.com/jzgapps/newboard/releases/tag/v1.0.2 con `NewBoard-Setup-1.0.2.exe` (111.151.752 bytes, estado `uploaded`). El primer intento (`gh release create` con el asset) falló por reinicio de conexión y no creó nada; se creó la Release sin asset y el binario se subió después con `gh release upload` al primer intento.
+  - **CI**: añadido `.github/workflows/ci.yml` que ejecuta `node tests/unit.js` en ubuntu-latest con Node 22 en cada push/PR (resuelve el pendiente de "valorar pruebas unitarias en Actions"). Las E2E no van a CI porque abren una ventana gráfica.
 
 ## Decisiones y trampas
 
@@ -96,6 +106,8 @@ AGENTS.md                     Reglas para agentes de IA
 - **Workflow con filtro de rutas**: solo se ejecuta si cambian `index.html`, `css/`, `js/` o el propio workflow. Un commit solo de documentación no redespliega.
 - **Identidad de los commits**: se usa la identidad global de git (nombre y correo institucional), visible en el repositorio público.
 - **PowerShell**: `$home` es una variable de solo lectura. `Invoke-WebRequest` devuelve `.Content` como texto en archivos de texto; para comparar bytes usar `-OutFile`.
+- **Releases grandes**: `gh release create <tag> <archivo>` sube el asset durante la creaci�n; si la conexi�n se reinicia, la creaci�n entera falla sin dejar release. Con archivos de ~106 MiB: crear la Release sin asset y subirlo despu�s con `gh release upload v<versi�n> <archivo> --clobber`.
+- **Instalador per-machine desde agente**: `Start-Process -Verb RunAs` muestra el aviso UAC en el escritorio; hay que aceptarlo. Sin elevaci�n, la instalaci�n falla con "se requiere elevaci�n".
 - **Icono**: `build/icon.ico` se generó con Pillow con un script temporal que no está en el repositorio.
 
 ## Notas para una versión en Rust
@@ -114,11 +126,8 @@ Datos comprobados el 2026-11-30 en documentación oficial, crates.io y código f
 ## Pendientes
 
 - Probar físicamente con la XP-PEN G430S. En este entorno no es posible; las pruebas simulan los eventos del lápiz.
-- Ejecutar la instalación real (UAC, Archivos de programa, acceso directo, desinstalación). No se hizo para no modificar el equipo.
 - Eliminar la carpeta vacía `D:\Info Usuarios\SENA\Desktop\JZG_WhiteBoard`. Sigue bloqueada; con OpenCode cerrado: `Remove-Item -LiteralPath 'D:\Info Usuarios\SENA\Desktop\JZG_WhiteBoard' -Force`.
-- Decidir si NewBoard debe pasar de 1.0.1 a 1.0.2 por las correcciones posteriores al 1.0.1 original (AGENTS.md pide subir la versión antes de cada instalador nuevo). Requiere cambiar `package.json` y volver a ejecutar `npm run dist`.
-- Decidir la licencia. `package.json` dice MIT, pero no existe archivo `LICENSE`.
-- Decidir si el instalador se publica como *Release* en GitHub.
-- Firma de código (Windows SmartScreen).
-- Valorar ejecutar las pruebas unitarias en GitHub Actions.
+- Firma de código (Windows SmartScreen): requiere comprar un certificado; no se puede hacer desde este entorno.
 - Decidir la ruta si se hace la versión en Rust (Tauri, egui o wasm con web-sys).
+
+Hecho el 2026-11-30: instalación real (queda instalada en el equipo), versión 1.0.2, `LICENSE` MIT, Release `v1.0.2` con el instalador, CI de unitarias, icono del sitio y fondo configurable.

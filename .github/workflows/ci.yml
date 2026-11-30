@@ -1,0 +1,22 @@
+name: Pruebas unitarias
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  unitarias:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      # No necesita npm install: las unitarias solo usan la biblioteca estándar.
+      - name: Pruebas unitarias
+        run: node tests/unit.js

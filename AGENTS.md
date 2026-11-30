@@ -41,6 +41,7 @@ Reglas para agentes de IA que trabajen en este proyecto.
 - Incrementa `version` en `package.json` antes de generar un instalador nuevo.
 - No versiones `dist/` ni `node_modules/`. El instalador pesa unos 106 MiB y GitHub bloquea archivos de más de 100 MiB en git. Publica los instaladores como assets de *Releases*.
 - `.github/workflows/pages.yml` publica en GitHub Pages solo `index.html`, `css/`, `js/` y `assets/`. Se ejecuta únicamente cuando cambian esos archivos o el propio workflow; los cambios en documentación, pruebas o `electron/` no redespliegan.
+- `.github/workflows/ci.yml` ejecuta las pruebas unitarias (`node tests/unit.js`) en cada push y pull request. No requiere `npm install`. Las E2E no se ejecutan en CI.
 - Pages usa la fuente *GitHub Actions* (`build_type: workflow`). Si hubiera que recrearlo: `gh api -X POST repos/jzgapps/newboard/pages -f build_type=workflow`, antes del primer push, porque `configure-pages` falla si Pages no está habilitado.
 
 ## Git y GitHub
