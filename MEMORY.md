@@ -98,16 +98,16 @@ AGENTS.md                     Reglas para agentes de IA
 
 ## Notas para una versión en Rust
 
-Datos verificados el 2026-11-30 en documentación oficial, crates.io y código fuente de los proyectos.
+Datos comprobados el 2026-11-30 en documentación oficial, crates.io y código fuente de los proyectos, salvo lo marcado como «conocimiento general», que no se verificó.
 
 - **GitHub Pages**: solo sirve archivos estáticos. Rust solo puede publicarse allí compilado a WebAssembly (`wasm32-unknown-unknown`). El ejecutable o instalador nativo no corre en Pages; se distribuye con *Releases*. Límites: sitio de hasta 1 GB, despliegue de hasta 10 min, unos 100 GB/mes de ancho de banda (límite blando), sin uso comercial tipo SaaS y sin Git LFS.
 - **Rutas posibles**:
   - **Tauri 2.13**: reutiliza `index.html`, `css/` y `js/` con `build.frontendDist`. Usa WebView2 de Windows, así que el instalador no lleva Chromium. NSIS con `installMode: perMachine` instala en Archivos de programa y pide administrador (por defecto es por usuario, en `%LOCALAPPDATA%`). El acceso directo de escritorio es una casilla en la última página del asistente (en instalaciones silenciosas se crea solo); para forzarlo, hook `NSIS_HOOK_POSTINSTALL`. El MSI (WiX) solo se compila en Windows.
   - **eframe/egui 0.37**: una sola app para nativo (`run_native`) y web (`WebRunner`). Trunk 0.22.2 con `trunk build --release`; `eframe_template` trae un `pages.yml`. La interfaz se dibuja dentro de un `<canvas>`, no en el DOM: las pruebas E2E por selectores (`.tool-btn`, `#textInput`, `#zoomLevel`) habría que reescribirlas.
   - **Rust a wasm con web-sys** (wasm-bindgen 0.2.130, web-sys 0.3.107) conservando HTML y CSS: permite reutilizar las pruebas E2E y la lógica de Pointer Events.
-- **Entrada con tableta**: en web se necesitan las mismas guardas que en `js/tools.js` (`touch-action: none`, `pointercancel`, "up" perdido, `buttons === 0`, eventos coalescidos). eframe web registra `pointerdown`, `pointerup` y `touchstart`; no se verificó que exponga presión ni eventos coalescidos. En nativo, winit estable es 0.30.13; winit 0.31 (beta 4) añade soporte de lápiz en Windows y Web mediante los nuevos eventos Pointer. El comportamiento de la XP-PEN depende del modo del controlador: probar con el equipo real.
-- **Despliegue web**: con Trunk en subruta hay que usar `--public-url /newboard/`. Pages no permite configurar cabeceras HTTP, así que no sirve para wasm con hilos que requieran aislamiento de origen cruzado.
-- **Otros**: texto con tildes y ñ (IME y foco), exportar PNG (en web `toBlob`; en nativo `rfd` e `image`), serialización con `serde` para guardar y deshacer, y toolchain MSVC en Windows.
+- **Entrada con tableta**: en web se necesitan las mismas guardas que en `js/tools.js` (`touch-action: none`, `pointercancel`, "up" perdido, `buttons === 0`, eventos coalescidos). eframe web registra `pointerdown`, `pointerup` y `touchstart`; no se verificó que exponga presión ni eventos coalescidos. En nativo, winit estable es 0.30.13; winit 0.31 (beta 4) añade soporte de lápiz en Windows y Web mediante los nuevos eventos Pointer. El comportamiento de la XP-PEN depende del modo del controlador (conocimiento general): probar con el equipo real.
+- **Despliegue web** (conocimiento general): con Trunk en subruta hay que usar `--public-url /newboard/`. Pages no permite configurar cabeceras HTTP, así que no sirve para wasm con hilos que requieran aislamiento de origen cruzado.
+- **Otros** (conocimiento general): texto con tildes y ñ (IME y foco), exportar PNG (en web `toBlob`; en nativo `rfd` e `image`), serialización con `serde` para guardar y deshacer, y toolchain MSVC en Windows.
 
 ## Pendientes
 
