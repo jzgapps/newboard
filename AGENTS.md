@@ -40,11 +40,13 @@ Reglas para agentes de IA que trabajen en este proyecto.
 
 - Incrementa `version` en `package.json` antes de generar un instalador nuevo.
 - No versiones `dist/` ni `node_modules/`. El instalador pesa unos 106 MiB y GitHub bloquea archivos de más de 100 MiB en git. Publica los instaladores como assets de *Releases*.
-- `.github/workflows/pages.yml` publica en GitHub Pages solo `index.html`, `css/` y `js/`.
+- `.github/workflows/pages.yml` publica en GitHub Pages solo `index.html`, `css/` y `js/`. Se ejecuta únicamente cuando cambian esos archivos o el propio workflow; los cambios en documentación, pruebas o `electron/` no redespliegan.
+- Pages usa la fuente *GitHub Actions* (`build_type: workflow`). Si hubiera que recrearlo: `gh api -X POST repos/jzgapps/newboard/pages -f build_type=workflow`, antes del primer push, porque `configure-pages` falla si Pages no está habilitado.
 
 ## Git y GitHub
 
-- Repositorio: `jzgapps/newboard` (público), rama `main`.
+- Repositorio: `jzgapps/newboard` (público), rama `main`. Es público porque la organización tiene el plan *free*, que solo permite Pages en repositorios públicos.
+- Los commits usan la identidad global de git del equipo (nombre y correo institucional), que queda visible en el repositorio público.
 - Mensajes de commit en español con prefijo: `feat:`, `fix:`, `docs:`, `test:`, `chore:`.
 - No incluyas credenciales ni tokens en el repositorio.
 

@@ -6,7 +6,7 @@ Memoria del proyecto. Se actualiza después de cada cambio con una entrada fecha
 
 Pizarra digital original, construida con HTML5 Canvas y JavaScript vanilla, sin frameworks ni build. Tiene dos formas de uso:
 
-- **Web**: `index.html`. Publicación con GitHub Pages en proceso (ver Historial).
+- **Web**: `index.html`, publicada en https://jzgapps.github.io/newboard/ con GitHub Pages (GitHub Actions).
 - **Escritorio Windows**: Electron 44.7.2 + electron-builder 26.15.3, con instalador NSIS per-machine (Archivos de programa y acceso directo en el Escritorio).
 
 Nombre oficial: **NewBoard**. El nombre anterior y el cambio quedan registrados en el historial.
@@ -14,24 +14,27 @@ Nombre oficial: **NewBoard**. El nombre anterior y el cambio quedan registrados 
 ## Ubicación y enlaces
 
 - Carpeta: `D:\Info Usuarios\SENA\Desktop\Apps REA\NewBoard`
-- Repositorio: https://github.com/jzgapps/newboard (pendiente de crear)
-- Web: https://jzgapps.github.io/newboard/ (pendiente de publicar)
+- Repositorio: https://github.com/jzgapps/newboard (público, rama `main`)
+- Web: https://jzgapps.github.io/newboard/
+- Instalador local: `dist\NewBoard Setup 1.0.1.exe` (106 MiB, no versionado)
 
 ## Estructura
 
 ```
-index.html          Estructura y barra de herramientas
-css/styles.css      Estilos: maquetación con flexbox, touch-action: none en el lienzo
-js/canvas.js        BoardCanvas: viewport (pan/zoom), rejilla, render de elementos, exportar PNG, ResizeObserver
-js/tools.js         ToolManager: lápiz, borrador, línea, rectángulo, elipse, texto, nota, mover lienzo, puntero
-js/history.js       History: deshacer/rehacer con snapshots JSON
-js/app.js           Orquestador: UI, campo de texto, atajos de teclado, botones
-electron/main.js    Proceso principal de Electron (ventana, instancia única)
-build/icon.ico      Icono de la app (generado con Pillow)
-tests/unit.js       Pruebas en Node: transformaciones, historial, entrada de puntero, texto
-tests/e2e.js        Pruebas E2E en Electron: ratón y teclado reales, puntero de lápiz simulado, maquetación
-package.json        Scripts (start, test, dist) y configuración de electron-builder
-AGENTS.md           Reglas para agentes de IA
+index.html                    Estructura y barra de herramientas
+css/styles.css                Estilos: maquetación con flexbox, touch-action: none en el lienzo
+js/canvas.js                  BoardCanvas: viewport (pan/zoom), rejilla, render de elementos, exportar PNG, ResizeObserver
+js/tools.js                   ToolManager: lápiz, borrador, línea, rectángulo, elipse, texto, nota, mover lienzo, puntero
+js/history.js                 History: deshacer/rehacer con snapshots JSON
+js/app.js                     Orquestador: UI, campo de texto, atajos de teclado, botones
+electron/main.js              Proceso principal de Electron (ventana, instancia única)
+build/icon.ico                Icono de la app (generado con Pillow)
+tests/unit.js                 Pruebas en Node: transformaciones, historial, entrada de puntero, texto (24)
+tests/e2e.js                  Pruebas E2E en Electron: ratón y teclado reales, lápiz simulado, maquetación (43)
+.github/workflows/pages.yml   Publica index.html, css/ y js/ en GitHub Pages
+.gitignore                    node_modules/, dist/, .venv-icon/
+package.json                  Scripts (start, test, dist) y configuración de electron-builder
+AGENTS.md                     Reglas para agentes de IA
 ```
 
 ## Historial de cambios
@@ -42,9 +45,9 @@ AGENTS.md           Reglas para agentes de IA
   - Lápiz XP-PEN G430S "pegado": se añadió `touch-action: none`, procesamiento de eventos coalescidos, filtro por `pointerId`, y manejo de `pointercancel` y `lostpointercapture`. Instalador 1.0.1.
 - **2026-11-30 · Reorganización**: el proyecto pasó de `Escritorio\JZG_WhiteBoard` a `Escritorio\Apps REA\`.
   - Había una copia previa idéntica en `Apps REA\JZG_WhiteBoard` (90 archivos, 0 diferencias por SHA-256). Se reemplazó.
-  - El movimiento directo falló porque la carpeta raíz estaba bloqueada por un proceso que no se pudo identificar. Se copió con robocopy y se verificó: 7.571 archivos, 1.078.279.959 bytes, 90 hashes SHA-256 coincidentes.
-  - El original del Escritorio no se pudo eliminar por completo. Quedó una carpeta vacía bloqueada (pendiente).
-- **2026-11-30 · Renombrado a NewBoard**: carpeta, `package.json` (`name: newboard`, `productName: NewBoard`, `appId: com.jzg.newboard`, `shortcutName`), título y marca de la página, comentario de `electron/main.js`, README y dependencias de `package-lock.json`.
+  - El movimiento directo falló porque la carpeta raíz estaba bloqueada. Se copió con robocopy y se verificó: 7.571 archivos, 1.078.279.959 bytes, 90 hashes SHA-256 coincidentes.
+  - El original del Escritorio se vació, pero la carpeta raíz (vacía) no se pudo eliminar (ver Pendientes).
+- **2026-11-30 · Renombrado a NewBoard**: carpeta, `package.json` (`name: newboard`, `productName: NewBoard`, `appId: com.jzg.newboard`, `shortcutName`), título y marca de la página, comentario de `electron/main.js`, README y dependencias de `package-lock.json`. Búsqueda posterior: no quedan referencias al nombre antiguo salvo la regla de AGENTS.md y este historial.
 - **2026-11-30 · Documentación**: creados `AGENTS.md` y `MEMORY.md`.
 - **2026-11-30 · Pruebas automatizadas**: añadidos `tests/unit.js` y `tests/e2e.js`, y el script `npm test`.
   - Línea base sobre v1.0.1: unitarias 2 fallos, E2E 6 fallos.
@@ -53,7 +56,20 @@ AGENTS.md           Reglas para agentes de IA
   - **Texto**: al hacer clic en el lienzo con un cuadro de texto abierto, el texto se perdía y no se abría el siguiente. Corregido: `commitText(false)` confirma sin ocultar el cuadro, el lienzo cancela `mousedown` para no robar el foco, y un clic en el lienzo con otra herramienta confirma el texto pendiente.
   - **Maquetación**: con una ventana de 1280 px la barra ocupa 2 líneas (103 px), pero el lienzo usaba `calc(100% - 53px)`, así que quedaba cortado (borde inferior en 763 px con ventana de 738). Corregido con flexbox y `ResizeObserver`, que mantiene el bitmap del lienzo igual que su contenedor.
   - **Prueba débil**: la prueba de "lápiz vuelve a dibujar" pasaba por la línea sobrante del trazo anterior. Se añadió la comprobación de línea sobrante.
-- **2026-11-30 · Resultado de pruebas (código corregido)**: `npm test` → unitarias 27/27 y E2E todas las comprobaciones en verde.
+- **2026-11-30 · PNG exportado**: el nombre pasó de `whiteboard-<fecha>.png` a `newboard-<fecha>.png`, por coherencia con el renombrado. Prueba E2E actualizada.
+- **2026-11-30 · Instalador regenerado**: se eliminó el `dist/` anterior, que contenía `JZG WhiteBoard Setup 1.0.0.exe` y `1.0.1.exe` (nombre antiguo; no se conservan), y se generó `NewBoard Setup 1.0.1.exe`.
+  - Verificado: 8 de 9 archivos del `app.asar` son idénticos al código fuente (`package.json` lo reescribe electron-builder y queda con `name`, `version` y `main`). El asar no incluye tests, documentación ni `node_modules`. El ejecutable arranca con la ventana "NewBoard".
+  - El log de electron-builder confirma `oneClick=false perMachine=true`.
+- **2026-11-30 · GitHub y Pages**:
+  - Repositorio `jzgapps/newboard` creado con el MCP de GitHub (público: el plan *free* de la organización solo permite Pages en repositorios públicos). `gh` está autenticado como `JZGSena`, con rol admin en la organización.
+  - Commit inicial `cc8e20d`: 17 archivos, 76 KiB, sin `node_modules` ni `dist`.
+  - Pages habilitado por API con fuente *GitHub Actions* antes del primer push. Workflow `pages.yml` con checkout v7, configure-pages v6, upload-pages-artifact v5 y deploy-pages v5 (tags comprobados). Primer despliegue: run 46472479368, todos los pasos en `success`.
+  - La URL del repositorio (`homepage`) apunta al sitio.
+- **2026-11-30 · Verificación final**:
+  - Local: unitarias 24/24 y E2E 43/43 (`npm test`).
+  - Sitio publicado: 6 archivos con HTTP 200 e idénticos a los locales (tras normalizar saltos de línea). `AGENTS.md`, `package.json`, `tests/e2e.js` y `electron/main.js` devuelven 404. E2E contra la URL pública: 43/43.
+  - Corrección de un error de conteo: antes se anotó "27/27" para las unitarias; el total real es 24.
+- **2026-11-30 · Investigación para una versión en Rust**: ver la sección propia más abajo.
 
 ## Decisiones y trampas
 
@@ -61,24 +77,43 @@ AGENTS.md           Reglas para agentes de IA
 - **Estado del puntero**: `activePointerId` debe liberarse siempre. Un `up` puede perderse; por eso hay dos guardas (nuevo `pointerdown` del mismo id y `buttons === 0`).
 - **Texto y notas**: el `mousedown` quita el foco al elemento activo. Por eso el foco del campo se difiere con `setTimeout` y el lienzo cancela `mousedown`.
 - **Tamaño del lienzo**: no volver a usar `calc(100% - Npx)`. La barra cambia de altura al envolverse. El lienzo debe seguir a su contenedor con `ResizeObserver`.
-- **Coordenadas de prueba**: la ventana de 1280x800 deja un lienzo de unos 634 px de alto. Las pruebas E2E usan solo coordenadas por debajo de 600 px y a la derecha del área de formas cuando hace falta.
+- **Coordenadas de prueba**: la ventana de 1280x800 deja un lienzo de unos 634 px de alto. Las pruebas E2E usan solo coordenadas por debajo de 600 px.
 - **Esperas de maquetación**: la ventana se redimensiona al mostrarse. La prueba espera 300 ms antes de medir el layout.
 - **Atajos**: se desactivan mientras el cuadro de texto está visible; si no, escribir "e" o "r" cambia de herramienta.
 - **Instalador de ~106 MiB**: supera el límite de 100 MiB de GitHub para archivos en git. No se versiona `dist/`. Para distribuirlo, usar GitHub Releases. Git LFS no se puede usar con GitHub Pages.
 - **`npm run dist` con la app abierta**: los binarios de `dist\win-unpacked` quedan bloqueados. Cierra la app antes de generar el instalador.
-- **electron-builder**: la primera ejecución descarga NSIS y 7-Zip, así que necesita conexión.
+- **electron-builder**: la primera ejecución descarga NSIS y 7-Zip, así que necesita conexión. Reescribe el `package.json` dentro del asar.
 - **Cambio de appId y productName**: NewBoard es una aplicación distinta de JZG WhiteBoard. Ambas pueden coexistir en el mismo equipo.
-- **Herramienta `browser` de OpenCode**: no pudo abrir `file://` ni conectarse al navegador de escritorio. Las pruebas visuales se hacen con Electron (Chromium real).
+- **Herramienta `browser` de OpenCode**: no pudo abrir `file://` ni conectarse al navegador de escritorio. Las pruebas visuales se hacen con Electron (Chromium real), que también sirve para probar la web publicada con `E2E_URL`.
 - **Servidor local en Windows**: usar `127.0.0.1`. `localhost` falló en la prueba por resolverse a IPv6.
-- **Bloqueo de carpetas**: no se cierran procesos ajenos. Si una carpeta está bloqueada, se copia y se verifica antes de eliminar el original.
+- **Bloqueo de carpetas**: no se cierran procesos ajenos. Una carpeta puede quedar bloqueada si es el directorio de trabajo de algún proceso (aquí, el de OpenCode): se pueden renombrar sus hijos, pero no ella. Se copia y se verifica antes de eliminar el original.
+- **Pages en organización *free***: exige repositorio público.
+- **`configure-pages`**: falla si Pages no está habilitado. Se habilita por API antes del primer push.
+- **Workflow con filtro de rutas**: solo se ejecuta si cambian `index.html`, `css/`, `js/` o el propio workflow. Un commit solo de documentación no redespliega.
+- **Identidad de los commits**: se usa la identidad global de git (nombre y correo institucional), visible en el repositorio público.
+- **PowerShell**: `$home` es una variable de solo lectura. `Invoke-WebRequest` devuelve `.Content` como texto en archivos de texto; para comparar bytes usar `-OutFile`.
 - **Icono**: `build/icon.ico` se generó con Pillow con un script temporal que no está en el repositorio.
+
+## Notas para una versión en Rust
+
+Datos verificados el 2026-11-30 en documentación oficial, crates.io y código fuente de los proyectos.
+
+- **GitHub Pages**: solo sirve archivos estáticos. Rust solo puede publicarse allí compilado a WebAssembly (`wasm32-unknown-unknown`). El ejecutable o instalador nativo no corre en Pages; se distribuye con *Releases*. Límites: sitio de hasta 1 GB, despliegue de hasta 10 min, unos 100 GB/mes de ancho de banda (límite blando), sin uso comercial tipo SaaS y sin Git LFS.
+- **Rutas posibles**:
+  - **Tauri 2.13**: reutiliza `index.html`, `css/` y `js/` con `build.frontendDist`. Usa WebView2 de Windows, así que el instalador no lleva Chromium. NSIS con `installMode: perMachine` instala en Archivos de programa y pide administrador (por defecto es por usuario, en `%LOCALAPPDATA%`). El acceso directo de escritorio es una casilla en la última página del asistente (en instalaciones silenciosas se crea solo); para forzarlo, hook `NSIS_HOOK_POSTINSTALL`. El MSI (WiX) solo se compila en Windows.
+  - **eframe/egui 0.37**: una sola app para nativo (`run_native`) y web (`WebRunner`). Trunk 0.22.2 con `trunk build --release`; `eframe_template` trae un `pages.yml`. La interfaz se dibuja dentro de un `<canvas>`, no en el DOM: las pruebas E2E por selectores (`.tool-btn`, `#textInput`, `#zoomLevel`) habría que reescribirlas.
+  - **Rust a wasm con web-sys** (wasm-bindgen 0.2.130, web-sys 0.3.107) conservando HTML y CSS: permite reutilizar las pruebas E2E y la lógica de Pointer Events.
+- **Entrada con tableta**: en web se necesitan las mismas guardas que en `js/tools.js` (`touch-action: none`, `pointercancel`, "up" perdido, `buttons === 0`, eventos coalescidos). eframe web registra `pointerdown`, `pointerup` y `touchstart`; no se verificó que exponga presión ni eventos coalescidos. En nativo, winit estable es 0.30.13; winit 0.31 (beta 4) añade soporte de lápiz en Windows y Web mediante los nuevos eventos Pointer. El comportamiento de la XP-PEN depende del modo del controlador: probar con el equipo real.
+- **Despliegue web**: con Trunk en subruta hay que usar `--public-url /newboard/`. Pages no permite configurar cabeceras HTTP, así que no sirve para wasm con hilos que requieran aislamiento de origen cruzado.
+- **Otros**: texto con tildes y ñ (IME y foco), exportar PNG (en web `toBlob`; en nativo `rfd` e `image`), serialización con `serde` para guardar y deshacer, y toolchain MSVC en Windows.
 
 ## Pendientes
 
 - Probar físicamente con la XP-PEN G430S. En este entorno no es posible; las pruebas simulan los eventos del lápiz.
+- Ejecutar la instalación real (UAC, Archivos de programa, acceso directo, desinstalación). No se hizo para no modificar el equipo.
+- Eliminar la carpeta vacía `D:\Info Usuarios\SENA\Desktop\JZG_WhiteBoard`. Sigue bloqueada; con OpenCode cerrado: `Remove-Item -LiteralPath 'D:\Info Usuarios\SENA\Desktop\JZG_WhiteBoard' -Force`.
 - Decidir la licencia. `package.json` dice MIT, pero no existe archivo `LICENSE`.
-- Decidir la versión. Se mantiene 1.0.1.
-- Ejecutar la instalación real (UAC, Program Files, acceso directo). No se hizo para no modificar el equipo.
-- Eliminar la carpeta vacía `Escritorio\JZG_WhiteBoard`, que sigue bloqueada.
-- Decidir si el instalador se publica en GitHub Releases.
+- Decidir si el instalador se publica como *Release* en GitHub.
 - Firma de código (Windows SmartScreen).
+- Valorar ejecutar las pruebas unitarias en GitHub Actions.
+- Decidir la ruta si se hace la versión en Rust (Tauri, egui o wasm con web-sys).

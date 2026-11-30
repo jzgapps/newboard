@@ -2,8 +2,8 @@
 
 Pizarra digital original, construida con HTML5 Canvas y JavaScript vanilla. Funciona en el navegador y como aplicación de escritorio para Windows (Electron).
 
-- **Web:** https://jzgapps.github.io/newboard/ (GitHub Pages, pendiente de publicar)
-- **Repositorio:** https://github.com/jzgapps/newboard (pendiente de crear)
+- **Web:** https://jzgapps.github.io/newboard/ (GitHub Pages)
+- **Repositorio:** https://github.com/jzgapps/newboard
 
 ## Ejecutar
 
@@ -38,6 +38,10 @@ Genera `dist\NewBoard Setup <versión>.exe`, un instalador NSIS que:
 - Aparece en "Agregar o quitar programas" con su desinstalador.
 
 El instalador pesa unos 106 MiB. No se sube al repositorio porque GitHub bloquea archivos de más de 100 MiB. Para distribuirlo, adjúntalo a una *Release*.
+
+## Publicación web (GitHub Pages)
+
+El sitio se publica con `.github/workflows/pages.yml` cuando se hace push a `main` y cambian `index.html`, `css/`, `js/` o el propio workflow. Solo se publican esos archivos: las pruebas, la documentación y el código de Electron no se incluyen. En Pages la fuente configurada es *GitHub Actions*.
 
 ## Uso
 
