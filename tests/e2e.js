@@ -263,7 +263,7 @@ async function runTests(win, downloads) {
   await clickCanvas(850, 420);
   await typeText("otra");
   await clickEl("#exportBtn");
-  await sleep(400);
+  await sleep(1500); // la exportación en alta resolución tarda más que la de pantalla
   st = await state();
   check("Clic fuera del cuadro confirma la nota", !st.editing);
   const blurNotePx = await count(850, 420, 200, 200, "yellow");
@@ -282,6 +282,24 @@ async function runTests(win, downloads) {
   check("Atajo R activa el rectángulo", (await state()).tool === "rect");
   await key("p");
   check("Atajo P activa el lápiz", (await state()).tool === "pen");
+
+  // Cursores: SVG del lápiz, esponja del borrador y restablecido tras P
+  const cursorOf = () => js(`getComputedStyle(document.getElementById("board")).cursor`);
+  const penCursor = await cursorOf();
+  check("El lápiz usa el cursor SVG personalizado",
+    penCursor.includes("url(") && penCursor.includes("crosshair"), penCursor.slice(0, 40));
+  await clickEl('[data-tool="eraser"]');
+  const eraserCursor = await cursorOf();
+  check("El borrador usa un cursor distinto (icono de esponja)",
+    eraserCursor.includes("url(") && eraserCursor !== penCursor, eraserCursor.slice(0, 40));
+  await key("p");
+  const penCursor2 = await cursorOf();
+  check("Tras volver con P el cursor SVG del lápiz se restablece",
+    penCursor2 === penCursor, penCursor2.slice(0, 40));
+  await clickEl('[data-tool="select"]');
+  const selectCursor = await cursorOf();
+  check("Mover lienzo usa el cursor grab", selectCursor === "grab", selectCursor);
+  await clickEl('[data-tool="pen"]');
 
   // Limpiar
   await js("(() => { window.confirm = () => true; })()");

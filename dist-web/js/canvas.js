@@ -103,7 +103,9 @@ class BoardCanvas {
     // quita trazos, nunca la cuadrícula ni el fondo, y el PNG exportado conserva la
     // transparencia cuando el fondo es transparente.
     ctx.globalCompositeOperation = "destination-over";
-    if (this.showGrid) this.drawGrid();
+    if (this.showGrid) {
+      this.drawGrid(ctx, this.toWorld(0, 0), this.toWorld(canvas.width, canvas.height));
+    }
     ctx.restore();
 
     if (this.background === "white") {
@@ -116,14 +118,11 @@ class BoardCanvas {
     }
   }
 
-  drawGrid() {
-    const { ctx, canvas } = this;
+  drawGrid(ctx, topLeft, bottomRight, lineWidth = 1 / this.scale) {
     const step = 40; // unidades de mundo
-    const topLeft = this.toWorld(0, 0);
-    const bottomRight = this.toWorld(canvas.width, canvas.height);
 
     ctx.strokeStyle = "#eeeeee";
-    ctx.lineWidth = 1 / this.scale;
+    ctx.lineWidth = lineWidth;
     ctx.beginPath();
     for (let x = Math.floor(topLeft.x / step) * step; x < bottomRight.x; x += step) {
       ctx.moveTo(x, topLeft.y);
@@ -136,8 +135,9 @@ class BoardCanvas {
     ctx.stroke();
   }
 
-  drawElement(el) {
-    const { ctx } = this;
+  /** Dibuja un elemento en `ctx` (por defecto, el lienzo de pantalla).
+   *  `viewScale` es la escala de vista para los efectos en píxeles (sombra). */
+  drawElement(el, ctx = this.ctx, viewScale = this.scale) {
     ctx.save();
     ctx.strokeStyle = el.color;
     ctx.fillStyle = el.color;
@@ -200,7 +200,7 @@ class BoardCanvas {
         const w = 200, h = 200;
         ctx.fillStyle = "#fff9a8";
         ctx.shadowColor = "rgba(0,0,0,0.2)";
-        ctx.shadowBlur = 6 / this.scale;
+        ctx.shadowBlur = 6 / viewScale;
         ctx.fillRect(el.x, el.y, w, h);
         ctx.shadowColor = "transparent";
         ctx.strokeStyle = "#e0d67a";
@@ -209,15 +209,14 @@ class BoardCanvas {
         ctx.fillStyle = "#333";
         ctx.font = '14px "Segoe UI", sans-serif';
         ctx.textBaseline = "top";
-        this.wrapText(el.text, el.x + 10, el.y + 10, w - 20, 18);
+        this.wrapText(ctx, el.text, el.x + 10, el.y + 10, w - 20, 18);
         break;
       }
     }
     ctx.restore();
   }
 
-  wrapText(text, x, y, maxWidth, lineHeight) {
-    const { ctx } = this;
+  wrapText(ctx, text, x, y, maxWidth, lineHeight) {
     for (const rawLine of text.split("\n")) {
       let line = "";
       for (const word of rawLine.split(" ")) {
@@ -235,11 +234,88 @@ class BoardCanvas {
     }
   }
 
-  /** Exporta el contenido visible actual como PNG. */
+  /** Límites del contenido en coordenadas de mundo, con margen de `padding`. */
+  contentBounds(padding = 40) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    const include = (x, y) => {
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      if (x > maxX) maxX = x;
+      if (y > maxY) maxY = y;
+    };
+
+    for (const el of this.elements) {
+      if (el.type === "stroke") {
+        // El borrador tiene el doble de grosor que el trazo (ver drawElement)
+        const extra = (el.tool === "eraser" ? el.size * 4 : el.size) / 2;
+        for (const p of el.points) {
+          include(p.x - extra, p.y - extra);
+          include(p.x + extra, p.y + extra);
+        }
+      } else if (el.type === "line" || el.type === "rect" || el.type === "ellipse") {
+        const extra = el.size / 2;
+        include(el.x1 - extra, el.y1 - extra);
+        include(el.x1 + extra, el.y1 + extra);
+        include(el.x2 - extra, el.y2 - extra);
+        include(el.x2 + extra, el.y2 + extra);
+      } else if (el.type === "text") {
+        const lines = el.text.split("\n");
+        this.ctx.font = `${el.size * 6}px "Segoe UI", sans-serif`;
+        let width = 0;
+        for (const line of lines) width = Math.max(width, this.ctx.measureText(line).width);
+        include(el.x, el.y);
+        include(el.x + width, el.y + lines.length * el.size * 7);
+      } else if (el.type === "note") {
+        include(el.x, el.y);
+        include(el.x + 200, el.y + 200);
+      }
+    }
+
+    if (minX === Infinity) {
+      // Sin contenido: los límites de la vista actual, en coordenadas de mundo
+      const a = this.toWorld(0, 0);
+      const b = this.toWorld(this.canvas.width, this.canvas.height);
+      minX = Math.min(a.x, b.x); maxX = Math.max(a.x, b.x);
+      minY = Math.min(a.y, b.y); maxY = Math.max(a.y, b.y);
+    }
+    return { minX: minX - padding, minY: minY - padding, maxX: maxX + padding, maxY: maxY + padding };
+  }
+
+  /**
+   * Exporta el contenido completo como PNG en alta resolución.
+   * No depende del zoom de la vista: se renderiza sobre los límites del contenido
+   * con escala fija 3x (limitada a 8192 px por lado), de modo que los trazos
+   * pequeños o repartidos por varios sectores del lienzo salen nítidos.
+   */
   exportPNG() {
+    const b = this.contentBounds();
+    const w = Math.max(1, b.maxX - b.minX);
+    const h = Math.max(1, b.maxY - b.minY);
+    const scale = Math.max(0.05, Math.min(3, 8192 / Math.max(w, h)));
+
+    const out = document.createElement("canvas");
+    out.width = Math.max(1, Math.round(w * scale));
+    out.height = Math.max(1, Math.round(h * scale));
+    const ctx = out.getContext("2d");
+
+    ctx.save();
+    ctx.scale(scale, scale);
+    ctx.translate(-b.minX, -b.minY);
+    for (const el of this.elements) this.drawElement(el, ctx, scale);
+
+    // Igual que en redraw: el fondo va por detrás (destination-over), así el
+    // borrador solo quita trazos y el PNG conserva la transparencia si toca.
+    ctx.globalCompositeOperation = "destination-over";
+    if (this.showGrid) this.drawGrid(ctx, { x: b.minX, y: b.minY }, { x: b.maxX, y: b.maxY }, 1 / scale);
+    if (this.background === "white") {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(b.minX, b.minY, b.maxX - b.minX, b.maxY - b.minY);
+    }
+    ctx.restore();
+
     const link = document.createElement("a");
     link.download = `newboard-${Date.now()}.png`;
-    link.href = this.canvas.toDataURL("image/png");
+    link.href = out.toDataURL("image/png");
     link.click();
   }
 }

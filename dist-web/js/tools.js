@@ -23,6 +23,8 @@ class ToolManager {
   setTool(name) {
     this.commitPending();
     this.currentTool = name;
+    // data-tool gobierna el cursor del lienzo desde CSS (SVG del lápiz, esponja...)
+    this.board.canvas.dataset.tool = name;
   }
 
   /** Posición de pantalla -> mundo. */
@@ -43,7 +45,7 @@ class ToolManager {
       this.activePointerId = e.pointerId;
       this.panning = true;
       this.lastScreen = { x: e.clientX, y: e.clientY };
-      this.board.canvas.style.cursor = "grabbing";
+      this.board.canvas.dataset.panning = "true";
       return;
     }
     if (e.button !== 0) return;
@@ -136,7 +138,7 @@ class ToolManager {
     this.activePointerId = null;
     if (this.panning) {
       this.panning = false;
-      this.board.canvas.style.cursor = this.currentTool === "select" ? "grab" : "crosshair";
+      this.board.canvas.dataset.panning = "false";
       return;
     }
     if (this.drawing) {

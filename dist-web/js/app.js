@@ -91,7 +91,6 @@
       document.querySelectorAll(".tool-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       tools.setTool(btn.dataset.tool);
-      canvasEl.style.cursor = btn.dataset.tool === "select" ? "grab" : "crosshair";
     });
   });
 
