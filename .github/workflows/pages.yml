@@ -35,11 +35,17 @@ jobs:
           mkdir _site
           cp -r index.html css js assets _site/
 
-      - name: Añadir la versión Rust en /rust/ (solo rama rust)
-        if: github.ref == 'refs/heads/rust'
+      - name: Añadir la versión Rust en /rust/ desde la rama rust
+        uses: actions/checkout@v7
+        with:
+          ref: rust
+          path: rust-src
+
+      - name: Copiar dist-web a /rust/
         run: |
           mkdir -p _site/rust
-          cp -r dist-web/* _site/rust/
+          cp -r rust-src/dist-web/* _site/rust/
+          rm -rf rust-src
 
       - uses: actions/configure-pages@v6
 
