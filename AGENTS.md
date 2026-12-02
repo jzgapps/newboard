@@ -13,7 +13,8 @@ Reglas para agentes de IA que trabajen en este proyecto.
 ## Proyecto
 
 - JavaScript vanilla con HTML5 Canvas. Sin frameworks ni bundler. La versión web debe funcionar abriendo `index.html` desde un servidor estático.
-- Escritorio: Electron 44 (`electron/main.js`), empaquetado con electron-builder 26 en instalador NSIS per-machine.
+- Escritorio (Electron): Electron 44 (`electron/main.js`), empaquetado con electron-builder 26 en instalador NSIS per-machine. Rama `main`.
+- Escritorio (Rust/Tauri): Tauri 2.13 (`src-tauri/`), empaquetado con `cargo tauri build` en instalador NSIS per-machine. Rama `rust`. Mismo frontend en `dist-web/`.
 
 ## Comandos
 

@@ -4,10 +4,11 @@ Memoria del proyecto. Se actualiza después de cada cambio con una entrada fecha
 
 ## Qué es
 
-Pizarra digital original, construida con HTML5 Canvas y JavaScript vanilla, sin frameworks ni build. Tiene dos formas de uso:
+Pizarra digital original, construida con HTML5 Canvas y JavaScript vanilla, sin frameworks ni build. Tiene tres formas de uso:
 
 - **Web**: `index.html`, publicada en https://jzgapps.github.io/newboard/ con GitHub Pages (GitHub Actions).
-- **Escritorio Windows**: Electron 44.7.2 + electron-builder 26.15.3, con instalador NSIS per-machine (Archivos de programa y acceso directo en el Escritorio).
+- **Escritorio Windows (Electron)**: Electron 44.7.2 + electron-builder 26.15.3, con instalador NSIS per-machine (Archivos de programa y acceso directo en el Escritorio).
+- **Escritorio Windows (Rust/Tauri)**: Tauri 2.13 con WebView2, en la rama `rust`. Mismo frontend, instalador NSIS per-machine más pequeño. Sitio adicional en https://jzgapps.github.io/newboard/rust/.
 
 Nombre oficial: **NewBoard**. El nombre anterior y el cambio quedan registrados en el historial.
 
@@ -32,9 +33,18 @@ build/icon.ico                Icono de la app (generado con Pillow)
 assets/                       Icono del sitio: favicon.ico y favicon.svg (también el logo de la barra)
 tests/unit.js                 Pruebas en Node: transformaciones, historial, entrada de puntero, texto, fondo, iconos (36)
 tests/e2e.js                  Pruebas E2E en Electron: ratón y teclado reales, lápiz simulado, maquetación, fondo e iconos (57)
-.github/workflows/pages.yml   Publica index.html, css/, js/ y assets/ en GitHub Pages
+src-tauri/                    Proyecto Rust/Tauri (rama rust)
+  Cargo.toml                  Dependencias Rust (tauri 2, serde)
+  src/main.rs                 Punto de entrada Tauri
+  build.rs                    Build script de Tauri
+  tauri.conf.json             Configuración Tauri (frontendDist, NSIS perMachine)
+  capabilities/default.json   Permisos de la ventana principal
+  icons/icon.ico              Icono de la app
+dist-web/                     Frontend para Tauri y sitio /rust/ en Pages
+  index.html, css/, js/, assets/
+.github/workflows/pages.yml   Publica index.html, css/, js/, assets/ y dist-web/ en GitHub Pages
 .github/workflows/ci.yml      Pruebas unitarias en cada push/PR (sin npm install)
-.gitignore                    node_modules/, dist/, .venv-icon/
+.gitignore                    node_modules/, dist/, .venv-icon/, src-tauri/target/
 package.json                  Scripts (start, test, dist) y configuración de electron-builder
 LICENSE                       Licencia MIT
 AGENTS.md                     Reglas para agentes de IA
@@ -75,6 +85,13 @@ AGENTS.md                     Reglas para agentes de IA
   - Sitio publicado: 6 archivos con HTTP 200 e idénticos a los locales (tras normalizar saltos de línea). `AGENTS.md`, `package.json`, `tests/e2e.js` y `electron/main.js` devuelven 404. E2E contra la URL pública: 43/43.
   - Corrección de un error de conteo: antes se anotó "27/27" para las unitarias; el total real es 24.
 - **2026-11-30 · Investigación para una versión en Rust**: ver la sección propia más abajo.
+- **2026-12-01 · Implementación en Rust (rama `rust`)**: se inicia la versión Rust con Tauri 2.13.
+  - Rust 1.100.1 instalado con rustup (toolchain estable MSVC).
+  - Proyecto Tauri en `src-tauri/`: `Cargo.toml`, `src/main.rs`, `build.rs`, `tauri.conf.json`, `capabilities/default.json`, `icons/icon.ico`.
+  - `frontendDist` apunta a `../dist-web/` (copia del frontend: `index.html`, `css/`, `js/`, `assets/`).
+  - NSIS configurado en `bundle.windows.nsis` con `installMode: perMachine` (Archivos de programa + elevación de administrador). Sin firma de código (no hay certificado).
+  - Workflow `pages.yml` modificado: en la rama `rust` despliega el sitio principal en la raíz y la versión Rust en `/rust/` (https://jzgapps.github.io/newboard/rust/).
+  - Primera compilación falló: el campo `nsis` debe ir dentro de `bundle.windows`, no directamente en `bundle`. Corregido.
 - **2026-11-30 · v1.0.2: icono, fondo configurable, LICENSE, instalación real y Release**:
   - **Icono del sitio**: `index.html` no declaraba ningún `<link rel="icon">` y el workflow no publicaba `assets/`. Añadidos `assets/favicon.svg` (SVG propio, generado en el momento) y `assets/favicon.ico` (copia de `build/icon.ico`), declarados en la página, más un `<img class="logo">` en la barra de herramientas. Verificado: HTTP 200 en Pages y pruebas E2E que cargan ambos ficheros y el logo.
   - **Fondo configurable**: grupo nuevo en la barra con un desplegable *Fondo* (`white` / `transparent`) y una casilla *Cuadrícula*, con atajo `G`. La preferencia se guarda en `localStorage` (`newboard.settings`) y se recupera al recargar. El fondo y la cuadrícula se pintan con `destination-over` después de los elementos: el borrador solo quita trazos, el damero de transparencia es CSS (no entra en el PNG) y el PNG exportado conserva el alfa. El desplegable anula las letras de los atajos, por eso el handler de teclado lo salta (`instanceof HTMLSelectElement`); además `change` hace `blur()` para no dejar el foco puesto.

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NewBoard</title>
+  <link rel="icon" href="assets/favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header id="toolbar">
+    <div class="tool-group">
+      <img class="logo" src="assets/favicon.svg" alt="" width="24" height="24">
+      <span class="brand">NewBoard</span>
+    </div>
+
+    <div class="tool-group" id="tools">
+      <button class="tool-btn active" data-tool="pen" title="Lápiz (P)">✏️</button>
+      <button class="tool-btn" data-tool="eraser" title="Borrador (E)">🧽</button>
+      <button class="tool-btn" data-tool="line" title="Línea (L)">📏</button>
+      <button class="tool-btn" data-tool="rect" title="Rectángulo (R)">▭</button>
+      <button class="tool-btn" data-tool="ellipse" title="Elipse (O)">⬭</button>
+      <button class="tool-btn" data-tool="text" title="Texto (T)">🅣</button>
+      <button class="tool-btn" data-tool="note" title="Nota adhesiva (N)">🗒️</button>
+      <button class="tool-btn" data-tool="select" title="Mover lienzo (V)">✋</button>
+    </div>
+
+    <div class="tool-group">
+      <input type="color" id="colorPicker" value="#1e1e1e" title="Color">
+      <label class="size-label">
+        <input type="range" id="sizePicker" min="1" max="30" value="3" title="Grosor">
+        <span id="sizeValue">3</span>
+      </label>
+    </div>
+
+    <div class="tool-group">
+      <button id="undoBtn" title="Deshacer (Ctrl+Z)">↩️</button>
+      <button id="redoBtn" title="Rehacer (Ctrl+Y)">↪️</button>
+    </div>
+
+    <div class="tool-group">
+      <button id="zoomOutBtn" title="Alejar (-)">➖</button>
+      <span id="zoomLevel">100%</span>
+      <button id="zoomInBtn" title="Acercar (+)">➕</button>
+      <button id="zoomResetBtn" title="Restablecer vista (0)">⤢</button>
+    </div>
+
+    <div class="tool-group" id="backgroundGroup">
+      <label class="bg-label" for="bgSelect">Fondo</label>
+      <select id="bgSelect" title="Fondo del lienzo">
+        <option value="white">Blanco</option>
+        <option value="transparent">Transparente</option>
+      </select>
+      <label class="grid-toggle" title="Mostrar u ocultar la cuadrícula (G)">
+        <input type="checkbox" id="gridToggle" checked>
+        Cuadrícula
+      </label>
+    </div>
+
+    <div class="tool-group">
+      <button id="exportBtn" title="Exportar como PNG">💾 Exportar</button>
+      <button id="clearBtn" title="Limpiar lienzo">🗑️ Limpiar</button>
+    </div>
+  </header>
+
+  <main id="board-container">
+    <canvas id="board" data-bg="white"></canvas>
+    <textarea id="textInput" class="floating-input" hidden></textarea>
+  </main>
+
+  <script src="js/history.js"></script>
+  <script src="js/canvas.js"></script>
+  <script src="js/tools.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
