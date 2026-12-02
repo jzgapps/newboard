@@ -1,6 +1,6 @@
 {
   "name": "newboard",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Pizarra digital de escritorio",
   "main": "electron/main.js",
   "author": "JZG",
