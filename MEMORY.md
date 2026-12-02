@@ -92,6 +92,12 @@ AGENTS.md                     Reglas para agentes de IA
   - NSIS configurado en `bundle.windows.nsis` con `installMode: perMachine` (Archivos de programa + elevación de administrador). Sin firma de código (no hay certificado).
   - Workflow `pages.yml` modificado: en la rama `rust` despliega el sitio principal en la raíz y la versión Rust en `/rust/` (https://jzgapps.github.io/newboard/rust/).
   - Primera compilación falló: el campo `nsis` debe ir dentro de `bundle.windows`, no directamente en `bundle`. Corregido.
+  - Compilación exitosa: `newboard.exe` de **8,71 MiB** (vs 106 MiB de Electron), arranca con ventana "NewBoard".
+  - tauri-cli 2.8.1 instalado con `cargo install tauri-cli` (17 min de compilación).
+  - Commit `2999b33` pusheado a la rama `rust`.
+  - Primer despliegue de Pages falló: la rama `rust` no estaba permitida en el entorno `github-pages`. Se añadió con `gh api -X POST repos/jzgapps/newboard/environments/github-pages/deployment-branch-policies -f name=rust`. Reintento exitoso.
+  - Sitios verificados (HTTP 200): `/newboard/` (principal) y `/newboard/rust/` (Rust), incluyendo css, js y assets.
+  - **E2E contra el sitio Rust publicado: 57/57 OK**.
 - **2026-11-30 · v1.0.2: icono, fondo configurable, LICENSE, instalación real y Release**:
   - **Icono del sitio**: `index.html` no declaraba ningún `<link rel="icon">` y el workflow no publicaba `assets/`. Añadidos `assets/favicon.svg` (SVG propio, generado en el momento) y `assets/favicon.ico` (copia de `build/icon.ico`), declarados en la página, más un `<img class="logo">` en la barra de herramientas. Verificado: HTTP 200 en Pages y pruebas E2E que cargan ambos ficheros y el logo.
   - **Fondo configurable**: grupo nuevo en la barra con un desplegable *Fondo* (`white` / `transparent`) y una casilla *Cuadrícula*, con atajo `G`. La preferencia se guarda en `localStorage` (`newboard.settings`) y se recupera al recargar. El fondo y la cuadrícula se pintan con `destination-over` después de los elementos: el borrador solo quita trazos, el damero de transparencia es CSS (no entra en el PNG) y el PNG exportado conserva el alfa. El desplegable anula las letras de los atajos, por eso el handler de teclado lo salta (`instanceof HTMLSelectElement`); además `change` hace `blur()` para no dejar el foco puesto.

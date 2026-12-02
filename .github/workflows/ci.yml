@@ -2,9 +2,9 @@ name: Pruebas unitarias
 
 on:
   push:
-    branches: [main]
+    branches: [main, rust]
   pull_request:
-    branches: [main]
+    branches: [main, rust]
   workflow_dispatch:
 
 jobs:
