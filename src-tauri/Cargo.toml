@@ -1,6 +1,6 @@
 [package]
 name = "newboard"
-version = "1.0.2"
+version = "1.0.3"
 description = "Pizarra digital NewBoard"
 authors = ["JZG"]
 edition = "2021"
