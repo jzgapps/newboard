@@ -100,10 +100,12 @@ AGENTS.md                     Reglas para agentes de IA
   - **E2E contra el sitio Rust publicado: 57/57 OK**.
   - **Instalador NSIS generado**: `NewBoard_1.0.2_x64-setup.exe` de **1,89 MiB** (vs 106 MiB de Electron), porque usa WebView2 del sistema en lugar de Chromium empaquetado. Sin firma (no hay certificado).
   - Instalador Tauri publicado en la Release v1.0.2 junto al de Electron: https://github.com/jzgapps/newboard/releases/tag/v1.0.2
-  - La instalación real del instalador Tauri no se ejecutó (UAC cancelada, requiere interacción humana).
+  - **Instalación real del instalador Tauri ejecutada con éxito** (UAC aceptada, código de salida 0). Verificado: `C:\Program Files\NewBoard\NewBoard.exe` de 8,73 MiB, arranca con ventana "NewBoard". La app queda instalada en el equipo.
   - CI actualizado: las pruebas unitarias también se ejecutan en la rama `rust`.
   - Advertencia de compilación: `STATIC_VCRUNTIME is deprecated; use build.windows.staticVCRuntime` (no crítico).
 - **2026-12-02 · Cursor visible sobre fondo blanco**: el cursor `crosshair` se perdía sobre el lienzo blanco. Se reemplazó por un cursor SVG personalizado (círculo con borde oscuro, cruz y punto central) con fallback a `crosshair`. Aplicado en `css/styles.css` y `dist-web/css/styles.css`. Pruebas: 93 comprobaciones en verde (36 unit + 57 E2E). Commit `99c1dac` en `rust` y `21e5a54` en `main`.
+- **2026-12-02 · Workflow Pages corregido**: el push a `main` sobrescribía el sitio sin `/rust/`. Se modificó `pages.yml` para que siempre haga checkout de la rama `rust` y copie `dist-web/` a `_site/rust/`, sin importar qué rama despliegue. Commit `35bf053`.
+- **2026-12-02 · Regla de firma de código en AGENTS.md**: se añadió la sección "Firma de código (pendiente de certificado)" indicando que NO se firman ejecutables hasta disponer de un certificado. Instalador Tauri reconstruido con el cursor nuevo y subido a la Release v1.0.2.
 - **2026-11-30 · v1.0.2: icono, fondo configurable, LICENSE, instalación real y Release**:
   - **Icono del sitio**: `index.html` no declaraba ningún `<link rel="icon">` y el workflow no publicaba `assets/`. Añadidos `assets/favicon.svg` (SVG propio, generado en el momento) y `assets/favicon.ico` (copia de `build/icon.ico`), declarados en la página, más un `<img class="logo">` en la barra de herramientas. Verificado: HTTP 200 en Pages y pruebas E2E que cargan ambos ficheros y el logo.
   - **Fondo configurable**: grupo nuevo en la barra con un desplegable *Fondo* (`white` / `transparent`) y una casilla *Cuadrícula*, con atajo `G`. La preferencia se guarda en `localStorage` (`newboard.settings`) y se recupera al recargar. El fondo y la cuadrícula se pintan con `destination-over` después de los elementos: el borrador solo quita trazos, el damero de transparencia es CSS (no entra en el PNG) y el PNG exportado conserva el alfa. El desplegable anula las letras de los atajos, por eso el handler de teclado lo salta (`instanceof HTMLSelectElement`); además `change` hace `blur()` para no dejar el foco puesto.
@@ -154,11 +156,12 @@ AGENTS.md                     Reglas para agentes de IA
 
 ## Pendientes
 
-- Probar físicamente con la XP-PEN G430S. En este entorno no es posible; las pruebas simulan los eventos del lápiz.
-- Eliminar la carpeta vacía `D:\Info Usuarios\SENA\Desktop\JZG_WhiteBoard`. Sigue bloqueada; con OpenCode cerrado: `Remove-Item -LiteralPath 'D:\Info Usuarios\SENA\Desktop\JZG_WhiteBoard' -Force`.
-- Firma de código (Windows SmartScreen): requiere comprar un certificado; no se puede hacer desde este entorno. El usuario indicó omitirla.
-- Ejecutar la instalación real del instalador Tauri (UAC cancelada en el intento).
+- Probar físicamente con la XP-PEN G430S. En este entorno no es posible; las pruebas simulan los eventos del lápiz. **Avisar al usuario para conectar el dispositivo cuando se vaya a probar.**
+- Eliminar la carpeta vacía `D:\Info Usuarios\SENA\Desktop\JZG_WhiteBoard` → **Resuelto manualmente por el usuario (2026-12-02).**
+- Firma de código (Windows SmartScreen) → **Omitida por decisión del usuario (no hay certificado). Regla añadida en AGENTS.md.**
+- Ejecutar la instalación real del instalador Tauri → **Resuelto el 2026-12-02 (UAC aceptada, app instalada y verificada).**
 - Valorar fusionar la rama `rust` en `main` cuando esté estable.
 
 Hecho el 2026-11-30: instalación real (queda instalada en el equipo), versión 1.0.2, `LICENSE` MIT, Release `v1.0.2` con el instalador, CI de unitarias, icono del sitio y fondo configurable.
 Hecho el 2026-12-01: implementación en Rust con Tauri 2.13 en la rama `rust`, sitio adicional en Pages (`/rust/`), instalador NSIS de 1,89 MiB publicado en la Release v1.0.2, E2E 57/57 contra el sitio Rust.
+Hecho el 2026-12-02: cursor visible sobre fondo blanco, workflow Pages corregido para incluir siempre `/rust/`, instalación real del instalador Tauri verificada, regla de firma de código en AGENTS.md.
