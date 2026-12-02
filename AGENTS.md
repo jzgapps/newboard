@@ -45,6 +45,16 @@ Reglas para agentes de IA que trabajen en este proyecto.
 - `.github/workflows/ci.yml` ejecuta las pruebas unitarias (`node tests/unit.js`) en cada push y pull request. No requiere `npm install`. Las E2E no se ejecutan en CI.
 - Pages usa la fuente *GitHub Actions* (`build_type: workflow`). Si hubiera que recrearlo: `gh api -X POST repos/jzgapps/newboard/pages -f build_type=workflow`, antes del primer push, porque `configure-pages` falla si Pages no está habilitado.
 
+## Firma de código (pendiente de certificado)
+
+**Hasta disponer de un certificado de firma, NO firmar los ejecutables de Windows.** Los instaladores y ejecutables se publican sin firma (`NotSigned`). Esto afecta a:
+
+- Instalador Electron (`NewBoard-Setup-<versión>.exe`)
+- Instalador Tauri (`NewBoard_<versión>_x64-setup.exe`)
+- Ejecutables empaquetados (`NewBoard.exe`, `newboard.exe`)
+
+Windows SmartScreen mostrará aviso al ejecutar archivos sin firmar. Esto es esperado hasta que se compre/adquiera un certificado de firma de código. Cuando haya certificado, actualizar esta regla y habilitar la firma en la configuración de empaquetado.
+
 ## Git y GitHub
 
 - Repositorio: `jzgapps/newboard` (público), rama `main`. Es público porque la organización tiene el plan *free*, que solo permite Pages en repositorios públicos.
