@@ -18,14 +18,26 @@ const canvasStub = () => ({
   width: 800,
   height: 600,
   style: {},
+  dataset: {},
   getContext: () => ctxStub,
   getBoundingClientRect: () => ({ left: 0, top: 0 }),
   parentElement: { clientWidth: 800, clientHeight: 600 },
   toDataURL: () => "data:image/png;base64,",
 });
 
+// Lienzos creados por exportPNG, para poder comprobar su tamaño
+const createdCanvases = [];
 global.window = { addEventListener: () => {} };
-global.document = { createElement: () => ({ click: () => {}, style: {} }) };
+global.document = {
+  createElement: (tag) => {
+    if (tag === "canvas") {
+      const c = canvasStub();
+      createdCanvases.push(c);
+      return c;
+    }
+    return { click: () => {}, style: {} };
+  },
+};
 
 load("history.js");
 load("canvas.js");
@@ -252,6 +264,63 @@ const ev = (id, x, y, extra = {}) => ({ pointerId: id, clientX: x, clientY: y, b
   assert(pkg.build.files.includes("assets/**"), "package.json incluye assets/** en el empaquetado");
   assert(/cp -r index\.html css js assets _site\//.test(fs.readFileSync(path.join(root, ".github", "workflows", "pages.yml"), "utf8")),
     "el workflow de Pages publica la carpeta assets");
+}
+
+// --- Cursores por herramienta ---
+{
+  const { tools, board } = setup();
+  tools.setTool("eraser");
+  assert(board.canvas.dataset.tool === "eraser", "setTool('eraser') marca data-tool en el lienzo");
+  tools.setTool("pen");
+  assert(board.canvas.dataset.tool === "pen", "setTool('pen') restablece data-tool (cursor tras P)");
+
+  const root = path.join(__dirname, "..");
+  const css = fs.readFileSync(path.join(root, "css", "styles.css"), "utf8");
+  const appJs = fs.readFileSync(path.join(root, "js", "app.js"), "utf8");
+  const toolsJs = fs.readFileSync(path.join(root, "js", "tools.js"), "utf8");
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert(css.includes('#board[data-tool="eraser"]'), "styles.css define un cursor propio para el borrador");
+  assert(css.includes('data-panning="true"'), "styles.css define el cursor de desplazamiento (grabbing)");
+  assert(/stroke-width='1\.5'/.test(css) && !/stroke-width='2\.5'/.test(css),
+    "el cursor del lápiz usa trazos finos (1.5, sin 2.5)");
+  assert(!/style\.cursor/.test(appJs) && !/style\.cursor/.test(toolsJs),
+    "ningún script sobrescribe el cursor con estilos en línea");
+  assert(/id="board"[^>]*data-tool="pen"/.test(html), "index.html arranca con data-tool=\"pen\"");
+}
+
+// --- Exportación en alta resolución ---
+{
+  const { board } = setup();
+  board.elements = [
+    { type: "stroke", tool: "pen", color: "#000", size: 3, points: [{ x: 0, y: 0 }, { x: 100, y: 50 }] },
+    { type: "rect", color: "#000", size: 3, x1: 900, y1: 400, x2: 1000, y2: 500 },
+  ];
+  const b = board.contentBounds(0);
+  assert(b.minX === -1.5 && b.maxX === 1001.5 && b.minY === -1.5 && b.maxY === 501.5,
+    `contentBounds cubre los trazos repartidos por el lienzo (${b.minX}..${b.maxX}, ${b.minY}..${b.maxY})`);
+  const b40 = board.contentBounds(); // con el margen que usa exportPNG
+  assert(b40.minX === b.minX - 40 && b40.maxX === b.maxX + 40, "contentBounds añade el margen por defecto (40)");
+
+  board.exportPNG();
+  const first = createdCanvases[createdCanvases.length - 1];
+  const esperado = Math.round((b40.maxX - b40.minX) * 3);
+  assert(first && first.width === esperado && first.height === Math.round((b40.maxY - b40.minY) * 3),
+    `exportPNG renderiza a escala 3x fija (${first && first.width}x${first && first.height})`);
+
+  // El zoom de la vista no debe influir en la imagen exportada
+  board.scale = 0.1;
+  board.offsetX = -500;
+  board.offsetY = -500;
+  board.exportPNG();
+  const second = createdCanvases[createdCanvases.length - 1];
+  assert(second.width === first.width && second.height === first.height,
+    "el tamaño exportado no depende del zoom de la vista");
+
+  const vacio = new BoardCanvas(canvasStub());
+  vacio.exportPNG();
+  const third = createdCanvases[createdCanvases.length - 1];
+  assert(third.width === 2640 && third.height === 2040,
+    `lienzo vacío exporta la vista a 3x (${third.width}x${third.height})`);
 }
 
 console.log(failures === 0 ? "\nPruebas unitarias: TODAS PASARON" : `\nPruebas unitarias: ${failures} FALLARON`);

@@ -132,8 +132,8 @@ body {
 
 #board {
   display: block;
-  /* Cursor personalizado: círculo con borde oscuro visible sobre fondo blanco */
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='10' fill='rgba(255,255,255,0.85)' stroke='%23000' stroke-width='2.5'/%3E%3Cline x1='14' y1='4' x2='14' y2='10' stroke='%23000' stroke-width='2'/%3E%3Cline x1='14' y1='18' x2='14' y2='24' stroke='%23000' stroke-width='2'/%3E%3Cline x1='4' y1='14' x2='10' y2='14' stroke='%23000' stroke-width='2'/%3E%3Cline x1='18' y1='14' x2='24' y2='14' stroke='%23000' stroke-width='2'/%3E%3Ccircle cx='14' cy='14' r='3' fill='%23000'/%3E%3C/svg%3E") 14 14, crosshair;
+  /* Cursor del lápiz: círculo fino con borde oscuro, visible sobre fondo blanco */
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='10' fill='rgba(255,255,255,0.85)' stroke='%23000' stroke-width='1.5'/%3E%3Cline x1='14' y1='4' x2='14' y2='9.5' stroke='%23000' stroke-width='1.5'/%3E%3Cline x1='14' y1='18.5' x2='14' y2='24' stroke='%23000' stroke-width='1.5'/%3E%3Cline x1='4' y1='14' x2='9.5' y2='14' stroke='%23000' stroke-width='1.5'/%3E%3Cline x1='18.5' y1='14' x2='24' y2='14' stroke='%23000' stroke-width='1.5'/%3E%3Ccircle cx='14' cy='14' r='2' fill='%23000'/%3E%3C/svg%3E") 14 14, crosshair;
   background: #ffffff;
   touch-action: none; /* esencial para tabletas gráficas (XP-PEN, Wacom...) */
   user-select: none;
@@ -143,6 +143,23 @@ body {
 /* El damero solo indica transparencia: es CSS y no forma parte del PNG exportado */
 #board[data-bg="transparent"] {
   background: repeating-conic-gradient(#e4e4e4 0% 25%, #ffffff 0% 50%) 50% / 20px 20px;
+}
+
+/* Cursores por herramienta: los gobierna data-tool, que fija ToolManager.setTool.
+   El borrador usa la misma esponja del botón de la interfaz, con borde oscuro
+   para que se vea sobre el fondo blanco. */
+#board[data-tool="eraser"] {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg transform='rotate(-45 14 14)'%3E%3Crect x='3' y='8.5' width='22' height='11' rx='3.5' fill='%23f7d54d' stroke='%231a1a1a' stroke-width='1.5'/%3E%3Ccircle cx='9.5' cy='15' r='1.4' fill='%23c9a227'/%3E%3Ccircle cx='14' cy='16.5' r='1.4' fill='%23c9a227'/%3E%3Ccircle cx='18.5' cy='13' r='1.4' fill='%23c9a227'/%3E%3Ccircle cx='12.5' cy='12.5' r='1.2' fill='%23c9a227'/%3E%3C/g%3E%3C/svg%3E") 14 14, crosshair;
+}
+
+#board[data-tool="select"] {
+  cursor: grab;
+}
+
+/* Desplazamiento en curso: va después de las reglas de herramienta para ganar
+   la igualdad de especificidad (data-panning y data-tool empatan). */
+#board[data-panning="true"] {
+  cursor: grabbing;
 }
 
 .floating-input {
