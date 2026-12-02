@@ -1,15 +1,17 @@
 # NewBoard
 
-Pizarra digital original, construida con HTML5 Canvas y JavaScript vanilla. Funciona en el navegador y como aplicación de escritorio para Windows (Electron).
+Pizarra digital original, construida con HTML5 Canvas y JavaScript vanilla. Funciona en el navegador y como aplicación de escritorio para Windows (Electron y Rust/Tauri).
 
 - **Web:** https://jzgapps.github.io/newboard/ (GitHub Pages)
+- **Web (Rust/Tauri):** https://jzgapps.github.io/newboard/rust/ (rama `rust`)
 - **Repositorio:** https://github.com/jzgapps/newboard
-- **Descarga de Windows:** https://github.com/jzgapps/newboard/releases (Release `v1.0.2`)
+- **Descarga de Windows:** https://github.com/jzgapps/newboard/releases (Release `v1.0.3`)
 
 ## Ejecutar
 
 - **Web en local:** `npx serve . -l 8931` y abre `http://127.0.0.1:8931`.
-- **Escritorio en desarrollo:** `npm install` y luego `npm start`.
+- **Escritorio en desarrollo (Electron):** `npm install` y luego `npm start`.
+- **Escritorio en desarrollo (Rust/Tauri, rama `rust`):** `cd src-tauri && cargo run`. Requiere Rust y WebView2 (incluido en Windows 10/11).
 
 ## Pruebas
 
@@ -27,6 +29,8 @@ $env:E2E_URL = "https://jzgapps.github.io/newboard/"; npx electron tests/e2e.js
 
 ## Generar el instalador de Windows
 
+### Electron (rama `main`)
+
 ```powershell
 npm run dist
 ```
@@ -38,7 +42,16 @@ Genera `dist\NewBoard-Setup-<versión>.exe`, un instalador NSIS que:
 - Crea acceso directo en el Escritorio y en el menú Inicio.
 - Aparece en "Agregar o quitar programas" con su desinstalador.
 
-El instalador pesa unos 106 MiB. No se sube al repositorio porque GitHub bloquea archivos de más de 100 MiB. Para distribuirlo, adjúntalo a una *Release*: ya está publicado en https://github.com/jzgapps/newboard/releases/tag/v1.0.2
+El instalador pesa unos 106 MiB. No se sube al repositorio porque GitHub bloquea archivos de más de 100 MiB. Para distribuirlo, adjúntalo a una *Release*: ya está publicado en https://github.com/jzgapps/newboard/releases/tag/v1.0.3
+
+### Rust/Tauri (rama `rust`)
+
+```powershell
+cd src-tauri
+cargo tauri build
+```
+
+Requiere `cargo-tauri` instalado (`cargo install tauri-cli`). Genera un instalador NSIS per-machine en `src-tauri\target\release\bundle\nsis\`. Usa WebView2 en lugar de Chromium, así que el instalador es considerablemente más pequeño que el de Electron.
 
 ## Publicación web (GitHub Pages)
 

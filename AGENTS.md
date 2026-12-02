@@ -13,7 +13,8 @@ Reglas para agentes de IA que trabajen en este proyecto.
 ## Proyecto
 
 - JavaScript vanilla con HTML5 Canvas. Sin frameworks ni bundler. La versión web debe funcionar abriendo `index.html` desde un servidor estático.
-- Escritorio: Electron 44 (`electron/main.js`), empaquetado con electron-builder 26 en instalador NSIS per-machine.
+- Escritorio (Electron): Electron 44 (`electron/main.js`), empaquetado con electron-builder 26 en instalador NSIS per-machine. Rama `main`.
+- Escritorio (Rust/Tauri): Tauri 2.13 (`src-tauri/`), empaquetado con `cargo tauri build` en instalador NSIS per-machine. Rama `rust`. Mismo frontend en `dist-web/`.
 
 ## Comandos
 
@@ -43,6 +44,16 @@ Reglas para agentes de IA que trabajen en este proyecto.
 - `.github/workflows/pages.yml` publica en GitHub Pages solo `index.html`, `css/`, `js/` y `assets/`. Se ejecuta únicamente cuando cambian esos archivos o el propio workflow; los cambios en documentación, pruebas o `electron/` no redespliegan.
 - `.github/workflows/ci.yml` ejecuta las pruebas unitarias (`node tests/unit.js`) en cada push y pull request. No requiere `npm install`. Las E2E no se ejecutan en CI.
 - Pages usa la fuente *GitHub Actions* (`build_type: workflow`). Si hubiera que recrearlo: `gh api -X POST repos/jzgapps/newboard/pages -f build_type=workflow`, antes del primer push, porque `configure-pages` falla si Pages no está habilitado.
+
+## Firma de código (pendiente de certificado)
+
+**Hasta disponer de un certificado de firma, NO firmar los ejecutables de Windows.** Los instaladores y ejecutables se publican sin firma (`NotSigned`). Esto afecta a:
+
+- Instalador Electron (`NewBoard-Setup-<versión>.exe`)
+- Instalador Tauri (`NewBoard_<versión>_x64-setup.exe`)
+- Ejecutables empaquetados (`NewBoard.exe`, `newboard.exe`)
+
+Windows SmartScreen mostrará aviso al ejecutar archivos sin firmar. Esto es esperado hasta que se compre/adquiera un certificado de firma de código. Cuando haya certificado, actualizar esta regla y habilitar la firma en la configuración de empaquetado.
 
 ## Git y GitHub
 
