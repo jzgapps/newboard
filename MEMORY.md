@@ -98,6 +98,11 @@ AGENTS.md                     Reglas para agentes de IA
   - Primer despliegue de Pages falló: la rama `rust` no estaba permitida en el entorno `github-pages`. Se añadió con `gh api -X POST repos/jzgapps/newboard/environments/github-pages/deployment-branch-policies -f name=rust`. Reintento exitoso.
   - Sitios verificados (HTTP 200): `/newboard/` (principal) y `/newboard/rust/` (Rust), incluyendo css, js y assets.
   - **E2E contra el sitio Rust publicado: 57/57 OK**.
+  - **Instalador NSIS generado**: `NewBoard_1.0.2_x64-setup.exe` de **1,89 MiB** (vs 106 MiB de Electron), porque usa WebView2 del sistema en lugar de Chromium empaquetado. Sin firma (no hay certificado).
+  - Instalador Tauri publicado en la Release v1.0.2 junto al de Electron: https://github.com/jzgapps/newboard/releases/tag/v1.0.2
+  - La instalación real del instalador Tauri no se ejecutó (UAC cancelada, requiere interacción humana).
+  - CI actualizado: las pruebas unitarias también se ejecutan en la rama `rust`.
+  - Advertencia de compilación: `STATIC_VCRUNTIME is deprecated; use build.windows.staticVCRuntime` (no crítico).
 - **2026-11-30 · v1.0.2: icono, fondo configurable, LICENSE, instalación real y Release**:
   - **Icono del sitio**: `index.html` no declaraba ningún `<link rel="icon">` y el workflow no publicaba `assets/`. Añadidos `assets/favicon.svg` (SVG propio, generado en el momento) y `assets/favicon.ico` (copia de `build/icon.ico`), declarados en la página, más un `<img class="logo">` en la barra de herramientas. Verificado: HTTP 200 en Pages y pruebas E2E que cargan ambos ficheros y el logo.
   - **Fondo configurable**: grupo nuevo en la barra con un desplegable *Fondo* (`white` / `transparent`) y una casilla *Cuadrícula*, con atajo `G`. La preferencia se guarda en `localStorage` (`newboard.settings`) y se recupera al recargar. El fondo y la cuadrícula se pintan con `destination-over` después de los elementos: el borrador solo quita trazos, el damero de transparencia es CSS (no entra en el PNG) y el PNG exportado conserva el alfa. El desplegable anula las letras de los atajos, por eso el handler de teclado lo salta (`instanceof HTMLSelectElement`); además `change` hace `blur()` para no dejar el foco puesto.
@@ -135,7 +140,7 @@ AGENTS.md                     Reglas para agentes de IA
 
 ## Notas para una versión en Rust
 
-Datos comprobados el 2026-11-30 en documentación oficial, crates.io y código fuente de los proyectos, salvo lo marcado como «conocimiento general», que no se verificó.
+**Implementada el 2026-12-01 en la rama `rust` con Tauri 2.13.** Ver historial de cambios para el detalle. Los datos siguientes son de la investigación previa (2026-11-30).
 
 - **GitHub Pages**: solo sirve archivos estáticos. Rust solo puede publicarse allí compilado a WebAssembly (`wasm32-unknown-unknown`). El ejecutable o instalador nativo no corre en Pages; se distribuye con *Releases*. Límites: sitio de hasta 1 GB, despliegue de hasta 10 min, unos 100 GB/mes de ancho de banda (límite blando), sin uso comercial tipo SaaS y sin Git LFS.
 - **Rutas posibles**:
@@ -150,7 +155,9 @@ Datos comprobados el 2026-11-30 en documentación oficial, crates.io y código f
 
 - Probar físicamente con la XP-PEN G430S. En este entorno no es posible; las pruebas simulan los eventos del lápiz.
 - Eliminar la carpeta vacía `D:\Info Usuarios\SENA\Desktop\JZG_WhiteBoard`. Sigue bloqueada; con OpenCode cerrado: `Remove-Item -LiteralPath 'D:\Info Usuarios\SENA\Desktop\JZG_WhiteBoard' -Force`.
-- Firma de código (Windows SmartScreen): requiere comprar un certificado; no se puede hacer desde este entorno.
-- Decidir la ruta si se hace la versión en Rust (Tauri, egui o wasm con web-sys).
+- Firma de código (Windows SmartScreen): requiere comprar un certificado; no se puede hacer desde este entorno. El usuario indicó omitirla.
+- Ejecutar la instalación real del instalador Tauri (UAC cancelada en el intento).
+- Valorar fusionar la rama `rust` en `main` cuando esté estable.
 
 Hecho el 2026-11-30: instalación real (queda instalada en el equipo), versión 1.0.2, `LICENSE` MIT, Release `v1.0.2` con el instalador, CI de unitarias, icono del sitio y fondo configurable.
+Hecho el 2026-12-01: implementación en Rust con Tauri 2.13 en la rama `rust`, sitio adicional en Pages (`/rust/`), instalador NSIS de 1,89 MiB publicado en la Release v1.0.2, E2E 57/57 contra el sitio Rust.
