@@ -17,7 +17,7 @@ Nombre oficial: **NewBoard**. El nombre anterior y el cambio quedan registrados 
 - Carpeta: `D:\Info Usuarios\SENA\Desktop\Apps REA\NewBoard`
 - Repositorio: https://github.com/jzgapps/newboard (público, rama `main`)
 - Web: https://jzgapps.github.io/newboard/
-- Instalador local: `dist\NewBoard-Setup-1.0.2.exe` (unos 106 MiB, no versionado; publicado como asset de la Release)
+- Instalador local: `dist\NewBoard-Setup-1.0.3.exe` (unos 106 MiB, no versionado; publicado como asset de la Release)
 
 ## Estructura
 
@@ -31,8 +31,8 @@ js/app.js                     Orquestador: UI, campo de texto, atajos de teclado
 electron/main.js              Proceso principal de Electron (ventana, instancia única)
 build/icon.ico                Icono de la app (generado con Pillow)
 assets/                       Icono del sitio: favicon.ico y favicon.svg (también el logo de la barra)
-tests/unit.js                 Pruebas en Node: transformaciones, historial, entrada de puntero, texto, fondo, iconos (36)
-tests/e2e.js                  Pruebas E2E en Electron: ratón y teclado reales, lápiz simulado, maquetación, fondo e iconos (57)
+tests/unit.js                 Pruebas en Node: transformaciones, historial, entrada de puntero, texto, fondo, iconos, cursores, exportación (50)
+tests/e2e.js                  Pruebas E2E en Electron: ratón y teclado reales, lápiz simulado, maquetación, fondo, iconos, cursores (62)
 src-tauri/                    Proyecto Rust/Tauri (rama rust)
   Cargo.toml                  Dependencias Rust (tauri 2, serde)
   src/main.rs                 Punto de entrada Tauri
@@ -106,6 +106,15 @@ AGENTS.md                     Reglas para agentes de IA
 - **2026-12-02 · Cursor visible sobre fondo blanco**: el cursor `crosshair` se perdía sobre el lienzo blanco. Se reemplazó por un cursor SVG personalizado (círculo con borde oscuro, cruz y punto central) con fallback a `crosshair`. Aplicado en `css/styles.css` y `dist-web/css/styles.css`. Pruebas: 93 comprobaciones en verde (36 unit + 57 E2E). Commit `99c1dac` en `rust` y `21e5a54` en `main`.
 - **2026-12-02 · Workflow Pages corregido**: el push a `main` sobrescribía el sitio sin `/rust/`. Se modificó `pages.yml` para que siempre haga checkout de la rama `rust` y copie `dist-web/` a `_site/rust/`, sin importar qué rama despliegue. Commit `35bf053`.
 - **2026-12-02 · Regla de firma de código en AGENTS.md**: se añadió la sección "Firma de código (pendiente de certificado)" indicando que NO se firman ejecutables hasta disponer de un certificado. Instalador Tauri reconstruido con el cursor nuevo y subido a la Release v1.0.2.
+- **2026-12-02 · v1.0.3: cursores por herramienta y exportación en alta resolución**:
+  - **Causa de los cursores "invisible"** (borrador y al volver con P): `app.js` y `tools.js` escribían `style.cursor = "crosshair"` en línea tras cada cambio de herramienta o desplazamiento, anulando el cursor SVG del CSS. Eliminados todos los `style.cursor`; el cursor se gobierna ahora con atributos y CSS: `data-tool` (lo fija `ToolManager.setTool`; `index.html` arranca con `data-tool="pen"`) y `data-panning` para el desplazamiento (`grab`/`grabbing`, con la regla al final por igualdad de especificidad).
+  - **Cursor del lápiz más fino**: trazos de 1.5 (antes 2.5 y 2) y punto central de r=2 (antes 3).
+  - **Cursor del borrador**: SVG de esponja (mismo icono 🧽 del botón de la interfaz) amarilla con borde oscuro y agujeros, visible sobre fondo blanco.
+  - **Exportación PNG en alta resolución**: nueva `contentBounds()` calcula los límites del contenido con margen de 40 (incluyendo grosor de trazos y medidas de texto/nota); `exportPNG()` dibuja en un lienzo aparte a escala fija **3x** (tope 8192 px por lado) en lugar de capturar el viewport, así no depende del zoom y los trazos pequeños o repartidos por varios sectores salen nítidos. Conserva cuadrícula, fondo blanco y transparencia. `drawGrid`, `drawElement` y `wrapText` reciben ahora el contexto y la escala como parámetros.
+  - **Pruebas**: de 93 a **112 comprobaciones** (50 unit + 62 E2E). Nuevas: `data-tool` por herramienta, cursor distinto para el borrador, restauración del SVG tras P, `grab` en Mover lienzo, trazos finos del SVG, ausencia de `style.cursor` en JS, `contentBounds` con trazos repartidos, escala 3x fija e independencia del zoom. E2E en verde contra los dos sitios publicados (`/newboard/` y `/newboard/rust/`).
+  - **Corrección del workflow también en `main`**: el fix de Pages (`35bf053`) solo estaba en `rust`, así que cada push a `main` volvía a borrar `/rust/` (404). Copiado a `main` (`0079ae0`); ahora ambas ramas despliegan siempre `/rust/`.
+  - **Release v1.0.3** con ambos instaladores sin firma: `NewBoard-Setup-1.0.3.exe` (111.153.239 bytes) y `NewBoard_1.0.3_x64-setup.exe` (1.981.860 bytes).
+  - Commits: `447e0b6` (feat) y `4c5ab3b` (versión 1.0.3) en `rust`; cherry-picks `c92ac36` y `301aadf` en `main`; `0079ae0` (Pages) en `main`. `package-lock.json` y `README.md` actualizados a 1.0.3.
 - **2026-11-30 · v1.0.2: icono, fondo configurable, LICENSE, instalación real y Release**:
   - **Icono del sitio**: `index.html` no declaraba ningún `<link rel="icon">` y el workflow no publicaba `assets/`. Añadidos `assets/favicon.svg` (SVG propio, generado en el momento) y `assets/favicon.ico` (copia de `build/icon.ico`), declarados en la página, más un `<img class="logo">` en la barra de herramientas. Verificado: HTTP 200 en Pages y pruebas E2E que cargan ambos ficheros y el logo.
   - **Fondo configurable**: grupo nuevo en la barra con un desplegable *Fondo* (`white` / `transparent`) y una casilla *Cuadrícula*, con atajo `G`. La preferencia se guarda en `localStorage` (`newboard.settings`) y se recupera al recargar. El fondo y la cuadrícula se pintan con `destination-over` después de los elementos: el borrador solo quita trazos, el damero de transparencia es CSS (no entra en el PNG) y el PNG exportado conserva el alfa. El desplegable anula las letras de los atajos, por eso el handler de teclado lo salta (`instanceof HTMLSelectElement`); además `change` hace `blur()` para no dejar el foco puesto.
@@ -156,7 +165,7 @@ AGENTS.md                     Reglas para agentes de IA
 
 ## Pendientes
 
-- Probar físicamente con la XP-PEN G430S. En este entorno no es posible; las pruebas simulan los eventos del lápiz. **Avisar al usuario para conectar el dispositivo cuando se vaya a probar.**
+- Probar físicamente con la XP-PEN G430S → **Pruebas físicas realizadas por el usuario el 2026-12-02: trazos, borrador, atajos y herramientas correctos.** Queda verificar en el equipo los cursores nuevos de la v1.0.3 (esponja del borrador, lápiz fino) y una exportación en alta resolución.
 - Eliminar la carpeta vacía `D:\Info Usuarios\SENA\Desktop\JZG_WhiteBoard` → **Resuelto manualmente por el usuario (2026-12-02).**
 - Firma de código (Windows SmartScreen) → **Omitida por decisión del usuario (no hay certificado). Regla añadida en AGENTS.md.**
 - Ejecutar la instalación real del instalador Tauri → **Resuelto el 2026-12-02 (UAC aceptada, app instalada y verificada).**
@@ -165,3 +174,4 @@ AGENTS.md                     Reglas para agentes de IA
 Hecho el 2026-11-30: instalación real (queda instalada en el equipo), versión 1.0.2, `LICENSE` MIT, Release `v1.0.2` con el instalador, CI de unitarias, icono del sitio y fondo configurable.
 Hecho el 2026-12-01: implementación en Rust con Tauri 2.13 en la rama `rust`, sitio adicional en Pages (`/rust/`), instalador NSIS de 1,89 MiB publicado en la Release v1.0.2, E2E 57/57 contra el sitio Rust.
 Hecho el 2026-12-02: cursor visible sobre fondo blanco, workflow Pages corregido para incluir siempre `/rust/`, instalación real del instalador Tauri verificada, regla de firma de código en AGENTS.md.
+Hecho el 2026-12-02 (v1.0.3): cursores por herramienta (esponja en el borrador, lápiz fino, sin `style.cursor` en línea), exportación PNG a escala 3x independiente del zoom, fix del workflow de Pages también en `main`, Release v1.0.3 con ambos instaladores sin firma.

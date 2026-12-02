@@ -5,7 +5,7 @@ Pizarra digital original, construida con HTML5 Canvas y JavaScript vanilla. Func
 - **Web:** https://jzgapps.github.io/newboard/ (GitHub Pages)
 - **Web (Rust/Tauri):** https://jzgapps.github.io/newboard/rust/ (rama `rust`)
 - **Repositorio:** https://github.com/jzgapps/newboard
-- **Descarga de Windows:** https://github.com/jzgapps/newboard/releases (Release `v1.0.2`)
+- **Descarga de Windows:** https://github.com/jzgapps/newboard/releases (Release `v1.0.3`)
 
 ## Ejecutar
 
@@ -42,7 +42,7 @@ Genera `dist\NewBoard-Setup-<versión>.exe`, un instalador NSIS que:
 - Crea acceso directo en el Escritorio y en el menú Inicio.
 - Aparece en "Agregar o quitar programas" con su desinstalador.
 
-El instalador pesa unos 106 MiB. No se sube al repositorio porque GitHub bloquea archivos de más de 100 MiB. Para distribuirlo, adjúntalo a una *Release*: ya está publicado en https://github.com/jzgapps/newboard/releases/tag/v1.0.2
+El instalador pesa unos 106 MiB. No se sube al repositorio porque GitHub bloquea archivos de más de 100 MiB. Para distribuirlo, adjúntalo a una *Release*: ya está publicado en https://github.com/jzgapps/newboard/releases/tag/v1.0.3
 
 ### Rust/Tauri (rama `rust`)
 
