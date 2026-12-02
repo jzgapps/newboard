@@ -2,12 +2,13 @@ name: Publicar en GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, rust]
     paths:
       - index.html
       - css/**
       - js/**
       - assets/**
+      - dist-web/**
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -29,10 +30,22 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Preparar el sitio (solo la versión web)
+      - name: Preparar el sitio principal
         run: |
           mkdir _site
           cp -r index.html css js assets _site/
+
+      - name: Añadir la versión Rust en /rust/ desde la rama rust
+        uses: actions/checkout@v7
+        with:
+          ref: rust
+          path: rust-src
+
+      - name: Copiar dist-web a /rust/
+        run: |
+          mkdir -p _site/rust
+          cp -r rust-src/dist-web/* _site/rust/
+          rm -rf rust-src
 
       - uses: actions/configure-pages@v6
 
